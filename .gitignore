@@ -4,6 +4,7 @@ node_modules/
 # Builds de producción
 dist/
 build/
+*.tsbuildinfo
 
 # Estado local de Cloudflare Wrangler / D1 local
 .wrangler/

@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   Activity,
   ArrowLeft,
-  BarChart3,
   Check,
   ChevronsUpDown,
   DollarSign,
@@ -13,6 +12,7 @@ import {
   Target,
 } from 'lucide-react';
 import { AppUser, ClientModuleId, ModuleId, Tenant } from '../../types/domain';
+import { EntonLogo } from '../common/EntonLogo';
 
 interface SidebarProps {
   currentUser: AppUser;
@@ -101,16 +101,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside className="w-64 shrink-0 border-r border-slate-800/80 bg-slate-950/95 flex flex-col">
-      <div className="h-16 px-5 flex items-center gap-3 border-b border-slate-800/80">
-        <div className="h-9 w-9 rounded-lg bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-400">
-          <BarChart3 className="h-5 w-5" />
-        </div>
-        <div>
-          <p className="text-sm font-semibold tracking-tight text-slate-100">
-            Enton Growth
-          </p>
-          <p className="text-[11px] text-slate-400">Ventas y Publicidad</p>
-        </div>
+      <div className="h-16 px-5 flex items-center border-b border-slate-800/80">
+        <EntonLogo subtitle="Ventas y Publicidad" />
       </div>
 
       {/* Botón volver a Vista de Agencia (solo visible para AGENCY_ADMIN) */}

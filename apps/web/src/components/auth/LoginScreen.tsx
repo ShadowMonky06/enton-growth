@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   ArrowRight,
-  BarChart3,
   Building2,
   Lock,
   Mail,
@@ -10,6 +9,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { AppUser, Tenant } from '../../types/domain';
+import { EntonLogo } from '../common/EntonLogo';
 import { StatusBadge } from '../common/StatusBadge';
 
 interface LoginScreenProps {
@@ -53,15 +53,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
       {/* Barra superior minimalista con botón de tema */}
       <div className="h-16 px-6 flex items-center justify-between border-b border-slate-800/80">
-        <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-lg bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-400">
-            <BarChart3 className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-slate-100">Enton Growth</p>
-            <p className="text-[11px] text-slate-400">Plataforma Multi-Empresa</p>
-          </div>
-        </div>
+        <EntonLogo subtitle="Plataforma Multi-Empresa" />
 
         <button
           type="button"

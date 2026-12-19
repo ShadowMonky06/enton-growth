@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="eg-stroke" x1="28" y1="30" x2="100" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9A96FF" />
+      <stop offset="55%" stop-color="#7B74FF" />
+      <stop offset="100%" stop-color="#5E56F0" />
+    </linearGradient>
+    <linearGradient id="eg-bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14141D" />
+      <stop offset="100%" stop-color="#0B0B11" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#eg-bg)" stroke="#3B3869" stroke-width="4" />
+  <!-- Rama superior de la E -->
+  <path d="M36 53 H52 C56 53 58 51 60 47 L63 42 C65 39 67 38 71 38 H86" stroke="url(#eg-stroke)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="88" cy="38" r="9.5" fill="url(#eg-stroke)" />
+  <!-- Rama central -->
+  <path d="M58 64 H79" stroke="url(#eg-stroke)" stroke-width="8.5" stroke-linecap="round" />
+  <circle cx="81" cy="64" r="9.5" fill="url(#eg-stroke)" />
+  <!-- Rama inferior -->
+  <path d="M40 75 H54 C58 75 60 77 62 81 L65 86 C67 89 69 90 73 90 H86" stroke="url(#eg-stroke)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="88" cy="90" r="9.5" fill="url(#eg-stroke)" />
+</svg>

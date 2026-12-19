@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Activity,
-  BarChart3,
   Building2,
   CheckCircle2,
   Clock,
@@ -24,6 +23,7 @@ import {
   UserPlus,
   Users,
 } from 'lucide-react';
+import { EntonLogo } from '../components/common/EntonLogo';
 import { KpiCard } from '../components/common/KpiCard';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { formatCurrency, formatNumber } from '../lib/formatters';
@@ -291,20 +291,10 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
       {/* Barra superior independiente de la Vista de Agencia */}
       <header className="sticky top-0 z-20 h-16 px-6 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-lg bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-400">
-            <BarChart3 className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <p className="text-sm font-semibold text-slate-100">Enton Growth</p>
-              <StatusBadge label="Vista de Agencia" variant="indigo" />
-            </div>
-            <p className="text-[11px] text-slate-400">
-              {currentUser.name} · Control global de empresas, usuarios y permisos
-            </p>
-          </div>
-        </div>
+        <EntonLogo
+          badge={<StatusBadge label="Vista de Agencia" variant="indigo" />}
+          subtitle={`${currentUser.name} · Control global de empresas, usuarios y permisos`}
+        />
 
         <div className="flex items-center gap-2">
           <button
