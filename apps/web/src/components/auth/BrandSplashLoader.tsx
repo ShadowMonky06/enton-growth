@@ -78,14 +78,30 @@ export const BrandSplashLoader: React.FC<BrandSplashLoaderProps> = ({
             }}
           />
 
-          {/* Capa extra específica de cada estilo */}
+          {/* Capa extra específica de alto impacto visual para cada dinamismo */}
           {motion === 'aurora' && (
-            <div
-              className="animate-eg-spin-slow absolute inset-4 rounded-full blur-lg opacity-55"
-              style={{
-                background: `conic-gradient(from 120deg, ${p}, ${s}, transparent 60%, ${p})`,
-              }}
-            />
+            <>
+              <div
+                className="animate-eg-spin-slow absolute inset-1 rounded-full blur-xl opacity-75"
+                style={{
+                  background: `conic-gradient(from 90deg, ${p}, ${s}, #ffffff66, ${p})`,
+                }}
+              />
+              <div className="absolute inset-0 flex items-center justify-center">
+                {[0, 0.9].map((delay) => (
+                  <div
+                    key={delay}
+                    className="animate-eg-shockwave absolute h-32 w-32 rounded-full border"
+                    style={{
+                      borderColor: delay === 0 ? p : s,
+                      boxShadow: `0 0 22px ${delay === 0 ? p : s}`,
+                      animationDelay: `${delay}s`,
+                      animationDuration: '2.4s',
+                    }}
+                  />
+                ))}
+              </div>
+            </>
           )}
 
           {motion === 'pulse-grid' && (
@@ -105,14 +121,46 @@ export const BrandSplashLoader: React.FC<BrandSplashLoaderProps> = ({
           )}
 
           {motion === 'floating-orbs' && (
-            <div className="animate-eg-spin-reverse absolute inset-0">
-              <span
-                className="absolute top-3 right-6 h-3.5 w-3.5 rounded-full"
-                style={{ backgroundColor: s, boxShadow: `0 0 18px 2px ${s}` }}
+            <div
+              className="absolute inset-0 flex items-center justify-center"
+              style={{ perspective: '600px' }}
+            >
+              <div
+                className="animate-eg-orbit-a absolute h-48 w-48 rounded-full border-2"
+                style={{ borderColor: `${p}aa`, boxShadow: `0 0 18px ${p}55` }}
+              >
+                <span
+                  className="absolute -top-2 left-1/2 -translate-x-1/2 h-4 w-4 rounded-full"
+                  style={{ backgroundColor: p, boxShadow: `0 0 18px 4px ${p}` }}
+                />
+              </div>
+              <div
+                className="animate-eg-orbit-b absolute h-48 w-48 rounded-full border-2"
+                style={{ borderColor: `${s}aa`, boxShadow: `0 0 18px ${s}55` }}
+              >
+                <span
+                  className="absolute -bottom-2 left-1/2 -translate-x-1/2 h-4 w-4 rounded-full"
+                  style={{ backgroundColor: s, boxShadow: `0 0 18px 4px ${s}` }}
+                />
+              </div>
+            </div>
+          )}
+
+          {motion === 'diagonal-beams' && (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div
+                className="animate-eg-diamond absolute h-36 w-36 rounded-3xl border-2"
+                style={{
+                  borderColor: `${p}cc`,
+                  boxShadow: `0 0 28px ${p}66, inset 0 0 20px ${s}33`,
+                }}
               />
-              <span
-                className="absolute bottom-4 left-6 h-3 w-3 rounded-full"
-                style={{ backgroundColor: p, boxShadow: `0 0 16px 2px ${p}` }}
+              <div
+                className="animate-eg-diamond absolute h-44 w-44 rounded-3xl border"
+                style={{
+                  borderColor: `${s}88`,
+                  animationDelay: '-2.6s',
+                }}
               />
             </div>
           )}
@@ -120,7 +168,7 @@ export const BrandSplashLoader: React.FC<BrandSplashLoaderProps> = ({
           <CompanyBrandEmblem
             brand={brand}
             size="xl"
-            shimmer={motion === 'diagonal-beams' || motion === 'pulse-grid'}
+            shimmer
           />
         </div>
 

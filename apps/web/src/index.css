@@ -272,16 +272,93 @@ html.light .bg-slate-900\/90 {
 
 @keyframes eg-beam-slide {
   0% {
-    transform: translate3d(-38%, -26%, 0) rotate(-30deg);
-    opacity: 0.2;
+    transform: translate3d(-45%, -30%, 0) rotate(-30deg);
+    opacity: 0.22;
   }
   50% {
-    transform: translate3d(18%, 14%, 0) rotate(-30deg);
-    opacity: 0.45;
+    transform: translate3d(20%, 16%, 0) rotate(-30deg);
+    opacity: 0.5;
   }
   100% {
-    transform: translate3d(-38%, -26%, 0) rotate(-30deg);
-    opacity: 0.2;
+    transform: translate3d(-45%, -30%, 0) rotate(-30deg);
+    opacity: 0.22;
+  }
+}
+
+@keyframes eg-laser-shoot {
+  0% {
+    transform: translate3d(-120%, -120%, 0) rotate(-34deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(140vw, 110vh, 0) rotate(-34deg);
+    opacity: 0;
+  }
+}
+
+@keyframes eg-wave-flow {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes eg-twinkle {
+  0%,
+  100% {
+    transform: scale(0.5);
+    opacity: 0.15;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 1;
+  }
+}
+
+@keyframes eg-orbit-tilt-a {
+  0% {
+    transform: rotateX(68deg) rotateY(18deg) rotateZ(0deg);
+  }
+  100% {
+    transform: rotateX(68deg) rotateY(18deg) rotateZ(360deg);
+  }
+}
+
+@keyframes eg-orbit-tilt-b {
+  0% {
+    transform: rotateX(64deg) rotateY(-28deg) rotateZ(360deg);
+  }
+  100% {
+    transform: rotateX(64deg) rotateY(-28deg) rotateZ(0deg);
+  }
+}
+
+@keyframes eg-orbit-tilt-c {
+  0% {
+    transform: rotateX(55deg) rotateY(48deg) rotateZ(0deg);
+  }
+  100% {
+    transform: rotateX(55deg) rotateY(48deg) rotateZ(360deg);
+  }
+}
+
+@keyframes eg-diamond-pulse {
+  0%,
+  100% {
+    transform: rotate(45deg) scale(0.95);
+    opacity: 0.55;
+  }
+  50% {
+    transform: rotate(135deg) scale(1.08);
+    opacity: 0.95;
   }
 }
 
@@ -377,7 +454,31 @@ html.light .bg-slate-900\/90 {
   animation: eg-particle-rise 3.6s ease-in-out infinite;
 }
 .animate-eg-beam {
-  animation: eg-beam-slide 8.5s ease-in-out infinite;
+  animation: eg-beam-slide 7.5s ease-in-out infinite;
+}
+.animate-eg-laser {
+  animation: eg-laser-shoot 2.6s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+}
+.animate-eg-wave-fast {
+  animation: eg-wave-flow 5.5s linear infinite;
+}
+.animate-eg-wave-slow {
+  animation: eg-wave-flow 9s linear infinite reverse;
+}
+.animate-eg-twinkle {
+  animation: eg-twinkle 2.4s ease-in-out infinite;
+}
+.animate-eg-orbit-a {
+  animation: eg-orbit-tilt-a 4.8s linear infinite;
+}
+.animate-eg-orbit-b {
+  animation: eg-orbit-tilt-b 6.2s linear infinite;
+}
+.animate-eg-orbit-c {
+  animation: eg-orbit-tilt-c 7.6s linear infinite;
+}
+.animate-eg-diamond {
+  animation: eg-diamond-pulse 5.2s ease-in-out infinite;
 }
 .animate-eg-logo {
   animation: eg-logo-breathe 3.6s ease-in-out infinite;

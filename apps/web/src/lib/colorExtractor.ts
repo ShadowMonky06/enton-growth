@@ -144,27 +144,30 @@ function extractPaletteFromImageData(
     const a = data[i + 3];
 
     if (a < 130) continue;
-    if (r > 235 && g > 235 && b > 235) continue;
-    if (r < 20 && g < 20 && b < 20) continue;
-
     const max = Math.max(r, g, b);
     const min = Math.min(r, g, b);
+    const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
     const saturation = max === 0 ? 0 : (max - min) / max;
+
+    // Descartar fondos blancos, negros y contornos muy oscuros que apagan los brillos
+    if (luminance > 235) continue;
+    if (luminance < 52 || max < 72) continue;
 
     const qr = Math.round(r / 24) * 24;
     const qg = Math.round(g / 24) * 24;
     const qb = Math.round(b / 24) * 24;
     const key = `${qr},${qg},${qb}`;
 
-    const weight = 1 + saturation * 3.0;
+    // Fuerte preferencia a colores saturados y luminosos de la marca
+    const vibrancyBoost = 1 + saturation * 5.0 + (luminance > 95 ? 1.5 : 0);
     const prev = buckets.get(key);
     if (prev) {
-      prev.r = (prev.r * prev.weight + r * weight) / (prev.weight + weight);
-      prev.g = (prev.g * prev.weight + g * weight) / (prev.weight + weight);
-      prev.b = (prev.b * prev.weight + b * weight) / (prev.weight + weight);
-      prev.weight += weight;
+      prev.r = (prev.r * prev.weight + r * vibrancyBoost) / (prev.weight + vibrancyBoost);
+      prev.g = (prev.g * prev.weight + g * vibrancyBoost) / (prev.weight + vibrancyBoost);
+      prev.b = (prev.b * prev.weight + b * vibrancyBoost) / (prev.weight + vibrancyBoost);
+      prev.weight += vibrancyBoost;
     } else {
-      buckets.set(key, { r, g, b, weight });
+      buckets.set(key, { r, g, b, weight: vibrancyBoost });
     }
   }
 
@@ -173,7 +176,7 @@ function extractPaletteFromImageData(
 
   const primary = sorted[0];
   const secondaryCandidate = sorted.find(
-    (c) => colorDist(primary.r, primary.g, primary.b, c.r, c.g, c.b) > 65
+    (c) => colorDist(primary.r, primary.g, primary.b, c.r, c.g, c.b) > 55
   );
 
   return {
