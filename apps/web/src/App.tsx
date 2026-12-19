@@ -89,10 +89,10 @@ export const App: React.FC = () => {
     setSplashState({ brand, subtitle, fadingOut: false });
     window.setTimeout(() => {
       setSplashState((prev) => (prev ? { ...prev, fadingOut: true } : null));
-    }, 1050);
+    }, 1950);
     window.setTimeout(() => {
       setSplashState(null);
-    }, 1380);
+    }, 2350);
   };
 
   const resolveBrandForUser = (user: AppUser): ActiveLoginBrand => {

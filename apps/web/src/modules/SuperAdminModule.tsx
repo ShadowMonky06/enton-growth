@@ -36,7 +36,7 @@ import {
 import { EntonLogo } from '../components/common/EntonLogo';
 import { KpiCard } from '../components/common/KpiCard';
 import { StatusBadge } from '../components/common/StatusBadge';
-import { extractDominantColorsFromDataUrl } from '../lib/colorExtractor';
+import { processUploadedLogo } from '../lib/colorExtractor';
 import { formatCurrency, formatNumber } from '../lib/formatters';
 import {
   ALL_CLIENT_MODULES,
@@ -225,7 +225,10 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
   const [clientResetPwd, setClientResetPwd] = useState('');
   const [clientResetMsg, setClientResetMsg] = useState<string | null>(null);
   const [copiedLoginLinkId, setCopiedLoginLinkId] = useState<string | null>(null);
-  const [autoColorNoticeId, setAutoColorNoticeId] = useState<string | null>(null);
+  const [autoColorNotice, setAutoColorNotice] = useState<{
+    tenantId: string;
+    text: string;
+  } | null>(null);
 
   const handleCopyTenantLoginUrl = (tenant: Tenant) => {
     const origin =
@@ -250,15 +253,20 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
     reader.onload = async () => {
       if (typeof reader.result === 'string') {
         const dataUrl = reader.result;
-        const extracted = await extractDominantColorsFromDataUrl(dataUrl);
-        if (extracted) {
+        const processed = await processUploadedLogo(dataUrl);
+        if (processed) {
           onUpdateTenantBrand(tenantId, {
-            logo_url: dataUrl,
-            brand_primary: extracted.primary,
-            brand_secondary: extracted.secondary,
+            logo_url: processed.processedDataUrl,
+            brand_primary: processed.primary,
+            brand_secondary: processed.secondary,
           });
-          setAutoColorNoticeId(tenantId);
-          setTimeout(() => setAutoColorNoticeId(null), 3000);
+          setAutoColorNotice({
+            tenantId,
+            text: processed.backgroundRemoved
+              ? 'Fondo recortado + colores detectados'
+              : 'Colores detectados del logo',
+          });
+          setTimeout(() => setAutoColorNotice(null), 3500);
         } else {
           onUpdateTenantBrand(tenantId, { logo_url: dataUrl });
         }
@@ -764,7 +772,7 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
                                 className="h-8 w-8 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0 overflow-hidden border border-slate-700"
                                 style={{
                                   background: tenant.logo_url
-                                    ? '#ffffff'
+                                    ? `linear-gradient(135deg, ${tenant.brand_primary}28, #0f172a)`
                                     : `linear-gradient(135deg, ${tenant.brand_primary}, ${tenant.brand_secondary})`,
                                 }}
                               >
@@ -968,9 +976,9 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
                                     <p className="text-xs font-semibold text-slate-100">
                                       Logo y Dinamismo de Pantalla de Inicio
                                     </p>
-                                    {autoColorNoticeId === tenant.id && (
+                                    {autoColorNotice?.tenantId === tenant.id && (
                                       <StatusBadge
-                                        label="Colores detectados del logo"
+                                        label={autoColorNotice.text}
                                         variant="emerald"
                                       />
                                     )}

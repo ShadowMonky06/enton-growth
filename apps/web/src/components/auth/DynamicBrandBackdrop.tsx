@@ -31,28 +31,38 @@ export const LOGIN_MOTION_LABELS: Record<
 > = {
   aurora: {
     name: 'Aurora Luminosa',
-    desc: 'Ondas suaves orgánicas que respiran con los colores del logo',
+    desc: 'Ondas fluidas y partículas luminosas con los colores del logo',
   },
   'pulse-grid': {
     name: 'Pulso Energético',
-    desc: 'Malla tecnológica con ondas radiales desde el centro de marca',
+    desc: 'Malla en movimiento, haces de datos y ondas expansivas centradas',
   },
   'floating-orbs': {
     name: 'Esferas Flotantes',
-    desc: 'Burbuja cálida en gravedad cero que rodea el emblema',
+    desc: 'Esferas luminosas en gravedad cero y partículas ascendentes',
   },
   'diagonal-beams': {
     name: 'Haces Diagonales',
-    desc: 'Barrido de luz diagonal moderno con degradado corporativo',
+    desc: 'Haces de luz diagonales cinemáticos con reflejo corporativo',
   },
 };
+
+const AMBIENT_PARTICLES = [
+  { left: '14%', top: '72%', size: 5, delay: '0s', dur: '4.2s' },
+  { left: '26%', top: '82%', size: 4, delay: '0.9s', dur: '3.8s' },
+  { left: '38%', top: '68%', size: 6, delay: '1.7s', dur: '4.6s' },
+  { left: '54%', top: '85%', size: 4, delay: '0.4s', dur: '3.9s' },
+  { left: '66%', top: '74%', size: 5, delay: '1.3s', dur: '4.4s' },
+  { left: '78%', top: '80%', size: 6, delay: '2.1s', dur: '4.1s' },
+  { left: '88%', top: '70%', size: 4, delay: '0.7s', dur: '3.7s' },
+];
 
 interface DynamicBrandBackdropProps {
   brand: ActiveLoginBrand;
 }
 
 /**
- * Fondo animado distinto para cada empresa según su `login_motion` y colores de marca.
+ * Fondo cinético animado distinto para cada empresa según `login_motion` y su paleta.
  */
 export const DynamicBrandBackdrop: React.FC<DynamicBrandBackdropProps> = ({
   brand,
@@ -68,54 +78,80 @@ export const DynamicBrandBackdrop: React.FC<DynamicBrandBackdropProps> = ({
       {motion === 'aurora' && (
         <>
           <div
-            className="animate-eg-aurora-a absolute -top-28 -left-24 h-[520px] w-[520px] rounded-full blur-[120px] opacity-30 transition-colors duration-700"
+            className="animate-eg-aurora-a absolute -top-28 -left-24 h-[540px] w-[540px] rounded-full blur-[120px] opacity-35"
             style={{
               background: `radial-gradient(circle, ${p} 0%, ${s} 55%, transparent 75%)`,
             }}
           />
           <div
-            className="animate-eg-aurora-b absolute -bottom-32 -right-24 h-[560px] w-[560px] rounded-full blur-[130px] opacity-25 transition-colors duration-700"
+            className="animate-eg-aurora-b absolute -bottom-32 -right-24 h-[580px] w-[580px] rounded-full blur-[130px] opacity-30"
             style={{
               background: `radial-gradient(circle, ${s} 0%, ${p} 55%, transparent 75%)`,
             }}
           />
           <div
-            className="animate-eg-aurora-a absolute top-1/3 left-1/2 -translate-x-1/2 h-[320px] w-[620px] rounded-full blur-[110px] opacity-15"
-            style={{
-              background: `linear-gradient(90deg, ${p}, ${s})`,
-            }}
+            className="animate-eg-aurora-a absolute top-1/3 left-1/2 -translate-x-1/2 h-[320px] w-[680px] rounded-full blur-[110px] opacity-20"
+            style={{ background: `linear-gradient(90deg, ${p}, ${s})` }}
           />
         </>
       )}
 
-      {/* 2. PULSO ENERGÉTICO (Malla + ondas expansivas) */}
+      {/* 2. PULSO ENERGÉTICO (Malla en desplazamiento + haces de luz + ondas centradas) */}
       {motion === 'pulse-grid' && (
         <>
           <div
-            className="absolute inset-0 opacity-[0.14]"
+            className="animate-eg-grid-scroll absolute inset-0 opacity-[0.22]"
             style={{
-              backgroundImage: `linear-gradient(to right, ${p}55 1px, transparent 1px), linear-gradient(to bottom, ${p}55 1px, transparent 1px)`,
-              backgroundSize: '44px 44px',
+              backgroundImage: `linear-gradient(to right, ${p}66 1px, transparent 1px), linear-gradient(to bottom, ${p}66 1px, transparent 1px)`,
+              backgroundSize: '48px 48px',
               maskImage:
-                'radial-gradient(ellipse 70% 65% at 50% 48%, black 30%, transparent 100%)',
+                'radial-gradient(ellipse 75% 70% at 50% 50%, black 25%, transparent 100%)',
               WebkitMaskImage:
-                'radial-gradient(ellipse 70% 65% at 50% 48%, black 30%, transparent 100%)',
+                'radial-gradient(ellipse 75% 70% at 50% 50%, black 25%, transparent 100%)',
             }}
           />
-          {[0, 1.5, 3].map((delay) => (
+
+          {/* Haces de energía desplazándose horizontalmente */}
+          {[
+            { top: '22%', delay: '0s', color: p },
+            { top: '50%', delay: '1.3s', color: s },
+            { top: '76%', delay: '2.4s', color: p },
+          ].map((line, i) => (
             <div
-              key={delay}
-              className="animate-eg-pulse-ring absolute top-1/2 left-1/2 h-80 w-80 rounded-full border-2"
+              key={i}
+              className="animate-eg-streak-x absolute left-0 h-[2px] w-56 rounded-full blur-[0.5px]"
               style={{
-                borderColor: delay === 1.5 ? s : p,
-                animationDelay: `${delay}s`,
+                top: line.top,
+                animationDelay: line.delay,
+                background: `linear-gradient(90deg, transparent, ${line.color}, transparent)`,
+                boxShadow: `0 0 12px ${line.color}`,
               }}
             />
           ))}
-          <div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-96 w-96 rounded-full blur-[120px] opacity-20"
-            style={{ background: `radial-gradient(circle, ${p}, ${s}, transparent)` }}
-          />
+
+          {/* Ondas expansivas perfectamente centradas (flex wrapper) */}
+          <div className="absolute inset-0 flex items-center justify-center">
+            {[0, 1.05, 2.1].map((delay) => (
+              <div
+                key={delay}
+                className="animate-eg-shockwave absolute h-72 w-72 rounded-full border"
+                style={{
+                  borderColor: delay === 1.05 ? `${s}99` : `${p}99`,
+                  boxShadow: `0 0 24px ${delay === 1.05 ? s : p}33`,
+                  animationDelay: `${delay}s`,
+                }}
+              />
+            ))}
+          </div>
+
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div
+              className="h-[420px] w-[420px] rounded-full blur-[130px] opacity-25"
+              style={{
+                background: `radial-gradient(circle, ${p}, ${s}, transparent 72%)`,
+              }}
+            />
+          </div>
         </>
       )}
 
@@ -123,22 +159,22 @@ export const DynamicBrandBackdrop: React.FC<DynamicBrandBackdropProps> = ({
       {motion === 'floating-orbs' && (
         <>
           <div
-            className="animate-eg-orb-a absolute top-[14%] left-[12%] h-64 w-64 rounded-full blur-[70px] opacity-30"
-            style={{ background: `radial-gradient(circle, ${p}, transparent 72%)` }}
+            className="animate-eg-orb-a absolute top-[10%] left-[10%] h-72 w-72 rounded-full blur-[70px] opacity-35"
+            style={{ background: `radial-gradient(circle, ${p}, transparent 70%)` }}
           />
           <div
-            className="animate-eg-orb-b absolute bottom-[12%] right-[14%] h-72 w-72 rounded-full blur-[80px] opacity-30"
-            style={{ background: `radial-gradient(circle, ${s}, transparent 72%)` }}
+            className="animate-eg-orb-b absolute bottom-[10%] right-[12%] h-80 w-80 rounded-full blur-[80px] opacity-35"
+            style={{ background: `radial-gradient(circle, ${s}, transparent 70%)` }}
           />
           <div
-            className="animate-eg-orb-b absolute top-[22%] right-[22%] h-40 w-40 rounded-full blur-[45px] opacity-25"
+            className="animate-eg-orb-b absolute top-[20%] right-[18%] h-44 w-44 rounded-full blur-[45px] opacity-30"
             style={{
               background: `linear-gradient(135deg, ${p}, ${s})`,
               animationDelay: '-3s',
             }}
           />
           <div
-            className="animate-eg-orb-a absolute bottom-[22%] left-[22%] h-32 w-32 rounded-full blur-[40px] opacity-25"
+            className="animate-eg-orb-a absolute bottom-[20%] left-[18%] h-36 w-36 rounded-full blur-[40px] opacity-30"
             style={{
               background: `linear-gradient(135deg, ${s}, ${p})`,
               animationDelay: '-5s',
@@ -151,24 +187,42 @@ export const DynamicBrandBackdrop: React.FC<DynamicBrandBackdropProps> = ({
       {motion === 'diagonal-beams' && (
         <>
           <div
-            className="animate-eg-beam absolute -top-1/2 -left-1/4 h-[170%] w-64 blur-[75px]"
+            className="animate-eg-beam absolute -top-1/2 -left-1/4 h-[180%] w-72 blur-[75px]"
             style={{
               background: `linear-gradient(180deg, transparent, ${p}, transparent)`,
             }}
           />
           <div
-            className="animate-eg-beam absolute -top-1/3 left-1/3 h-[170%] w-52 blur-[85px]"
+            className="animate-eg-beam absolute -top-1/3 left-1/3 h-[180%] w-60 blur-[85px]"
             style={{
               background: `linear-gradient(180deg, transparent, ${s}, transparent)`,
-              animationDelay: '-4.5s',
+              animationDelay: '-4s',
             }}
           />
           <div
-            className="absolute bottom-0 right-0 h-80 w-80 rounded-full blur-[120px] opacity-20"
+            className="animate-eg-aurora-b absolute bottom-0 right-0 h-96 w-96 rounded-full blur-[120px] opacity-25"
             style={{ background: `radial-gradient(circle, ${p}, transparent 70%)` }}
           />
         </>
       )}
+
+      {/* Partículas ambientales sutiles presentes en todos los modos */}
+      {AMBIENT_PARTICLES.map((pt, idx) => (
+        <span
+          key={idx}
+          className="animate-eg-particle absolute rounded-full"
+          style={{
+            left: pt.left,
+            top: pt.top,
+            width: `${pt.size}px`,
+            height: `${pt.size}px`,
+            backgroundColor: idx % 2 === 0 ? p : s,
+            boxShadow: `0 0 12px ${idx % 2 === 0 ? p : s}`,
+            animationDelay: pt.delay,
+            animationDuration: pt.dur,
+          }}
+        />
+      ))}
     </div>
   );
 };
@@ -180,39 +234,52 @@ interface CompanyBrandEmblemProps {
 }
 
 /**
- * Emblema animado de la empresa:
- * - Si hay `logo_url` (PNG/SVG/JPG), usa marco glass + drop-shadow alrededor de la silueta del logo.
- * - Si es EntonGrowth por defecto, renderiza el isotipo vectorial oficial.
- * - Si no hay imagen, renderiza iniciales sobre degradado de marca.
+ * Emblema circular/limpio sin "cuadrado dentro de cuadrado":
+ * - Si el logo tiene fondo transparente (recortado automáticamente o PNG), flota con
+ *   aura luminosa sobre un medallón circular glass.
+ * - Si el logo es cuadrado opaco, `rounded-full overflow-hidden object-cover` recorta
+ *   sus esquinas suavemente al círculo sin bordes internos rectos.
  */
 export const CompanyBrandEmblem: React.FC<CompanyBrandEmblemProps> = ({
   brand,
   size = 'lg',
   shimmer = false,
 }) => {
+  const isPngData =
+    Boolean(brand.logo_url) &&
+    (brand.logo_url!.startsWith('data:image/png') ||
+      brand.logo_url!.startsWith('data:image/svg') ||
+      brand.logo_url!.toLowerCase().endsWith('.png') ||
+      brand.logo_url!.toLowerCase().endsWith('.svg'));
+
   const dim =
     size === 'xl'
-      ? 'h-24 w-24 rounded-3xl'
+      ? 'h-28 w-28'
       : size === 'lg'
-        ? 'h-16 w-16 rounded-2xl'
-        : 'h-10 w-10 rounded-xl';
+        ? 'h-16 w-16'
+        : 'h-10 w-10';
+
+  const shapeClass = brand.isDefaultEnton ? 'rounded-[26%]' : 'rounded-full';
 
   return (
     <div className="relative inline-flex items-center justify-center">
       {/* Halo dinámico sincronizado con la marca */}
       <div
-        className="absolute -inset-2.5 rounded-3xl blur-xl opacity-45 transition-all duration-700"
+        className={`absolute -inset-3 ${shapeClass} blur-xl opacity-50 transition-all duration-700`}
         style={{
-          background: `linear-gradient(135deg, ${brand.brand_primary}, ${brand.brand_secondary})`,
+          background: `radial-gradient(circle, ${brand.brand_primary}, ${brand.brand_secondary}, transparent 75%)`,
         }}
       />
 
       <div
-        className={`animate-eg-logo relative ${dim} overflow-hidden flex items-center justify-center shadow-lg border transition-all duration-500 backdrop-blur-md`}
+        className={`animate-eg-logo relative ${dim} ${shapeClass} overflow-hidden flex items-center justify-center shadow-2xl border-2 transition-all duration-500 backdrop-blur-md`}
         style={{
-          borderColor: `${brand.brand_primary}66`,
+          borderColor: `${brand.brand_primary}88`,
+          boxShadow: `0 0 28px ${brand.brand_primary}44, inset 0 0 18px ${brand.brand_secondary}22`,
           background: brand.logo_url
-            ? `linear-gradient(145deg, ${brand.brand_primary}18, ${brand.brand_secondary}18)`
+            ? isPngData
+              ? `radial-gradient(circle at 35% 30%, ${brand.brand_primary}28, rgba(15, 23, 42, 0.82) 78%)`
+              : '#0f172a'
             : `linear-gradient(135deg, ${brand.brand_primary}, ${brand.brand_secondary})`,
         }}
       >
@@ -220,9 +287,13 @@ export const CompanyBrandEmblem: React.FC<CompanyBrandEmblemProps> = ({
           <img
             src={brand.logo_url}
             alt={`Logo de ${brand.name}`}
-            className="h-full w-full object-contain p-2"
+            className={
+              isPngData
+                ? 'h-[82%] w-[82%] object-contain'
+                : 'h-full w-full object-cover rounded-full'
+            }
             style={{
-              filter: `drop-shadow(0 0 12px ${brand.brand_primary}85)`,
+              filter: `drop-shadow(0 0 14px ${brand.brand_primary}99)`,
             }}
           />
         ) : brand.isDefaultEnton ? (
@@ -267,13 +338,13 @@ export const CompanyBrandEmblem: React.FC<CompanyBrandEmblemProps> = ({
           </span>
         )}
 
-        {/* Destello diagonal metálico opcional (usado en Splash diagonal-beams) */}
+        {/* Destello diagonal metálico opcional */}
         {shimmer && (
           <div
             className="animate-eg-shimmer pointer-events-none absolute inset-y-0 w-1/2"
             style={{
               background:
-                'linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent)',
+                'linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent)',
             }}
           />
         )}

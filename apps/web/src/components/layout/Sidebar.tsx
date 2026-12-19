@@ -132,7 +132,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 className="h-8 w-8 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0 overflow-hidden border border-slate-700"
                 style={{
                   background: activeTenant.logo_url
-                    ? '#ffffff'
+                    ? `linear-gradient(135deg, ${activeTenant.brand_primary}28, #0f172a)`
                     : `linear-gradient(135deg, ${activeTenant.brand_primary}, ${activeTenant.brand_secondary})`,
                 }}
               >
@@ -204,7 +204,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               className="h-8 w-8 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0 overflow-hidden border border-slate-700"
               style={{
                 background: activeTenant.logo_url
-                  ? '#ffffff'
+                  ? `linear-gradient(135deg, ${activeTenant.brand_primary}28, #0f172a)`
                   : `linear-gradient(135deg, ${activeTenant.brand_primary}, ${activeTenant.brand_secondary})`,
               }}
             >
