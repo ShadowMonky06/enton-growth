@@ -156,3 +156,23 @@ authRoutes.post('/change-password', requireAuth, async (c) => {
 authRoutes.get('/me', requireAuth, (c) => {
   return c.json({ user: c.get('user') });
 });
+
+/**
+ * Endpoint público (sin datos sensibles) para renderizar el logo, colores
+ * y dinamismo de inicio de una empresa en ?empresa=<slug>.
+ */
+authRoutes.get('/brand/:slug', async (c) => {
+  const slug = c.req.param('slug').trim().toLowerCase();
+  const brand = await c.env.DB.prepare(
+    `SELECT id, slug, name, industry, logo_url, brand_primary, brand_secondary, login_motion, tagline, email_domain
+     FROM tenants
+     WHERE lower(slug) = ? AND status != 'suspended'`
+  )
+    .bind(slug)
+    .first();
+
+  if (!brand) {
+    return c.json({ error: 'Empresa no encontrada.' }, 404);
+  }
+  return c.json({ brand });
+});

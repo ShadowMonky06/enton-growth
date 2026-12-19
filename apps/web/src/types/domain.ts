@@ -20,11 +20,25 @@ export interface GlobalFilters {
   campaignId: string; // 'ALL' o campaign_id
 }
 
-// 0. Multi-Tenant, Integraciones y Super Admin
+// 0. Multi-Tenant, Integraciones, Branding Dinámico y Vista de Agencia
 export type TenantPlan = 'Prueba' | 'Pro' | 'Escala';
 export type TenantStatus = 'active' | 'trial' | 'suspended';
+export type LoginMotionStyle =
+  | 'aurora'
+  | 'pulse-grid'
+  | 'floating-orbs'
+  | 'diagonal-beams';
 
-export interface Tenant {
+export interface TenantBrandConfig {
+  logo_url: string | null;
+  brand_primary: string;
+  brand_secondary: string;
+  login_motion: LoginMotionStyle;
+  tagline: string;
+  email_domain: string | null;
+}
+
+export interface Tenant extends TenantBrandConfig {
   id: string;
   slug: string;
   name: string;

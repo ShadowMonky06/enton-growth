@@ -45,12 +45,14 @@ import {
   GlobalFilters,
   GoalTarget,
   IntegrationProvider,
+  LoginMotionStyle,
   ModuleId,
   PlatformActivityItem,
   Product,
   RecommendationItem,
   RecommendationStatus,
   Tenant,
+  TenantBrandConfig,
   TenantIntegration,
   TenantPlan,
   TenantRequest,
@@ -338,6 +340,23 @@ export const App: React.FC = () => {
       'bg-sky-600',
       'bg-fuchsia-600',
     ];
+    const motionOrder: LoginMotionStyle[] = [
+      'aurora',
+      'pulse-grid',
+      'floating-orbs',
+      'diagonal-beams',
+    ];
+    const colorPairs: [string, string][] = [
+      ['#6366f1', '#8b5cf6'],
+      ['#10b981', '#06b6d4'],
+      ['#f59e0b', '#f97316'],
+      ['#ec4899', '#8b5cf6'],
+      ['#0ea5e9', '#6366f1'],
+    ];
+    const [brandPrimary, brandSecondary] =
+      colorPairs[tenants.length % colorPairs.length];
+    const assignedMotion = motionOrder[tenants.length % motionOrder.length];
+
     const created: Tenant = {
       id,
       slug: slug || id,
@@ -352,9 +371,28 @@ export const App: React.FC = () => {
       monthly_gmv: 0,
       events_24h: 0,
       created_at: new Date().toISOString().slice(0, 10),
+      logo_url: null,
+      brand_primary: brandPrimary,
+      brand_secondary: brandSecondary,
+      login_motion: assignedMotion,
+      tagline: `Panel de crecimiento de ${payload.name}`,
+      email_domain: `${slug || 'empresa'}.com`,
       enabled_modules: payload.enabled_modules,
       enabled_integrations: payload.enabled_integrations,
     };
+
+    if (apiMode === 'live') {
+      apiClient
+        .createAgencyTenant({
+          ...payload,
+          brand_primary: brandPrimary,
+          brand_secondary: brandSecondary,
+          login_motion: assignedMotion,
+          tagline: created.tagline,
+          email_domain: created.email_domain,
+        })
+        .catch(() => undefined);
+    }
 
     // Inicializar tarjetas de integraciones desconectadas para la nueva empresa
     const seededIntegrations: TenantIntegration[] = ALL_INTEGRATION_PROVIDERS.map(
@@ -468,6 +506,28 @@ export const App: React.FC = () => {
       tenantId,
       'RULE',
       `Integración "${provider}" actualizada en la empresa y sincronizada a sus usuarios.`
+    );
+    refreshLogs();
+  };
+
+  const handleUpdateTenantBrand = (
+    tenantId: string,
+    patch: Partial<TenantBrandConfig>
+  ) => {
+    setTenants((prev) =>
+      prev.map((t) => (t.id === tenantId ? { ...t, ...patch } : t))
+    );
+    if (apiMode === 'live') {
+      apiClient.patchAgencyTenant(tenantId, patch).catch(() => undefined);
+    }
+    appLogger.info('UI', 'TENANT_BRAND_UPDATED', {
+      tenant_id: tenantId,
+      fields: Object.keys(patch),
+    });
+    pushActivity(
+      tenantId,
+      'ACCOUNT',
+      'Identidad visual y dinamismo de inicio actualizados.'
     );
     refreshLogs();
   };
@@ -1140,6 +1200,7 @@ export const App: React.FC = () => {
           onCreateTenant={handleCreateTenant}
           onToggleTenantModule={handleToggleTenantModule}
           onToggleTenantIntegration={handleToggleTenantIntegration}
+          onUpdateTenantBrand={handleUpdateTenantBrand}
           onToggleUserActive={handleToggleUserActive}
           onUpdateUser={handleUpdateUser}
           onToggleUserModule={handleToggleUserModule}

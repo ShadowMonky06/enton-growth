@@ -4,13 +4,16 @@ import {
   Building2,
   CheckCircle2,
   Clock,
+  Copy,
   ExternalLink,
   Eye,
   EyeOff,
+  ImagePlus,
   Inbox,
   KeyRound,
   LogOut,
   Moon,
+  Palette,
   PauseCircle,
   PlayCircle,
   Plug,
@@ -18,12 +21,17 @@ import {
   Search,
   ShieldCheck,
   Sliders,
+  Sparkles,
   Sun,
   Terminal,
   TrendingUp,
   UserPlus,
   Users,
 } from 'lucide-react';
+import {
+  CompanyBrandEmblem,
+  LOGIN_MOTION_LABELS,
+} from '../components/auth/DynamicBrandBackdrop';
 import { EntonLogo } from '../components/common/EntonLogo';
 import { KpiCard } from '../components/common/KpiCard';
 import { StatusBadge } from '../components/common/StatusBadge';
@@ -36,8 +44,10 @@ import {
   AppUser,
   ClientModuleId,
   IntegrationProvider,
+  LoginMotionStyle,
   PlatformActivityItem,
   Tenant,
+  TenantBrandConfig,
   TenantIntegration,
   TenantPlan,
   TenantRequest,
@@ -74,6 +84,10 @@ interface SuperAdminModuleProps {
   onToggleTenantIntegration: (
     tenantId: string,
     provider: IntegrationProvider
+  ) => void;
+  onUpdateTenantBrand: (
+    tenantId: string,
+    patch: Partial<TenantBrandConfig>
   ) => void;
   onToggleUserActive: (userId: string) => void;
   onUpdateUser: (
@@ -152,6 +166,7 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
   onCreateTenant,
   onToggleTenantModule,
   onToggleTenantIntegration,
+  onUpdateTenantBrand,
   onToggleUserActive,
   onUpdateUser,
   onToggleUserModule,
@@ -205,6 +220,35 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
   const [ownPwdMsg, setOwnPwdMsg] = useState<string | null>(null);
   const [clientResetPwd, setClientResetPwd] = useState('');
   const [clientResetMsg, setClientResetMsg] = useState<string | null>(null);
+  const [copiedLoginLinkId, setCopiedLoginLinkId] = useState<string | null>(null);
+
+  const handleCopyTenantLoginUrl = (tenant: Tenant) => {
+    const origin =
+      typeof window !== 'undefined'
+        ? window.location.origin
+        : 'https://enton.monniagency.com';
+    const link = `${origin}/?empresa=${tenant.slug}`;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(link).catch(() => undefined);
+    }
+    setCopiedLoginLinkId(tenant.id);
+    setTimeout(() => setCopiedLoginLinkId(null), 1800);
+  };
+
+  const handleLogoFileUpload = (
+    tenantId: string,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        onUpdateTenantBrand(tenantId, { logo_url: reader.result });
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   const [newReq, setNewReq] = useState<{
     tenant_id: string;
@@ -700,9 +744,22 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
                           <td className="py-3 pr-3">
                             <div className="flex items-center gap-2.5">
                               <div
-                                className={`h-8 w-8 rounded-full ${tenant.accentColor} text-white text-xs font-bold flex items-center justify-center shrink-0`}
+                                className="h-8 w-8 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0 overflow-hidden border border-slate-700"
+                                style={{
+                                  background: tenant.logo_url
+                                    ? '#ffffff'
+                                    : `linear-gradient(135deg, ${tenant.brand_primary}, ${tenant.brand_secondary})`,
+                                }}
                               >
-                                {tenant.initials}
+                                {tenant.logo_url ? (
+                                  <img
+                                    src={tenant.logo_url}
+                                    alt={tenant.name}
+                                    className="h-full w-full object-contain p-0.5"
+                                  />
+                                ) : (
+                                  tenant.initials
+                                )}
                               </div>
                               <div>
                                 <p className="font-semibold text-slate-100">
@@ -764,7 +821,7 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
                                     : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-indigo-500/40'
                                 }`}
                               >
-                                <Sliders className="h-3 w-3" /> Módulos
+                                <Sliders className="h-3 w-3" /> Marca y Módulos
                               </button>
                               <button
                                 type="button"
@@ -882,6 +939,167 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
                                         </button>
                                       );
                                     })}
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Identidad visual, logo y dinamismo de inicio */}
+                              <div className="pt-4 border-t border-slate-800/80 space-y-3">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <div className="flex items-center gap-2">
+                                    <Palette className="h-4 w-4 text-indigo-400" />
+                                    <p className="text-xs font-semibold text-slate-100">
+                                      Logo y Dinamismo de Pantalla de Inicio
+                                    </p>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopyTenantLoginUrl(tenant)}
+                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-indigo-500/15 border border-indigo-500/35 text-indigo-300 text-[11px] font-medium hover:bg-indigo-500/25"
+                                  >
+                                    <Copy className="h-3 w-3" />
+                                    {copiedLoginLinkId === tenant.id
+                                      ? 'Enlace copiado'
+                                      : `Copiar enlace (?empresa=${tenant.slug})`}
+                                  </button>
+                                </div>
+
+                                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                                  {/* Vista previa del emblema */}
+                                  <div className="lg:col-span-3 flex items-center gap-3 rounded-xl bg-slate-900/90 border border-slate-800 p-3">
+                                    <CompanyBrandEmblem
+                                      size="sm"
+                                      brand={{
+                                        isDefaultEnton: false,
+                                        name: tenant.name,
+                                        initials: tenant.initials,
+                                        industry: tenant.industry,
+                                        logo_url: tenant.logo_url,
+                                        brand_primary: tenant.brand_primary,
+                                        brand_secondary: tenant.brand_secondary,
+                                        login_motion: tenant.login_motion,
+                                        tagline: tenant.tagline,
+                                      }}
+                                    />
+                                    <div className="min-w-0">
+                                      <p className="text-xs font-semibold text-slate-100 truncate">
+                                        {tenant.name}
+                                      </p>
+                                      <p className="text-[10px] text-slate-400 flex items-center gap-1">
+                                        <Sparkles className="h-3 w-3 text-indigo-400 shrink-0" />
+                                        {LOGIN_MOTION_LABELS[tenant.login_motion].name}
+                                      </p>
+                                    </div>
+                                  </div>
+
+                                  {/* Controles de logo, colores, dominio y dinamismo */}
+                                  <div className="lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                                    <label className="space-y-1">
+                                      <span className="text-[11px] text-slate-400">
+                                        Dinamismo de inicio
+                                      </span>
+                                      <select
+                                        value={tenant.login_motion}
+                                        onChange={(e) =>
+                                          onUpdateTenantBrand(tenant.id, {
+                                            login_motion: e.target
+                                              .value as LoginMotionStyle,
+                                          })
+                                        }
+                                        className="w-full bg-slate-900 border border-slate-700 rounded-md px-2 py-1.5 text-xs text-slate-100"
+                                      >
+                                        {(
+                                          Object.keys(
+                                            LOGIN_MOTION_LABELS
+                                          ) as LoginMotionStyle[]
+                                        ).map((m) => (
+                                          <option key={m} value={m}>
+                                            {LOGIN_MOTION_LABELS[m].name}
+                                          </option>
+                                        ))}
+                                      </select>
+                                    </label>
+
+                                    <div className="space-y-1">
+                                      <span className="text-[11px] text-slate-400 block">
+                                        Colores de marca
+                                      </span>
+                                      <div className="flex items-center gap-2">
+                                        <input
+                                          type="color"
+                                          value={tenant.brand_primary}
+                                          onChange={(e) =>
+                                            onUpdateTenantBrand(tenant.id, {
+                                              brand_primary: e.target.value,
+                                            })
+                                          }
+                                          title="Color primario"
+                                          className="h-8 w-10 rounded bg-transparent cursor-pointer border border-slate-700"
+                                        />
+                                        <input
+                                          type="color"
+                                          value={tenant.brand_secondary}
+                                          onChange={(e) =>
+                                            onUpdateTenantBrand(tenant.id, {
+                                              brand_secondary: e.target.value,
+                                            })
+                                          }
+                                          title="Color secundario"
+                                          className="h-8 w-10 rounded bg-transparent cursor-pointer border border-slate-700"
+                                        />
+                                      </div>
+                                    </div>
+
+                                    <label className="space-y-1">
+                                      <span className="text-[11px] text-slate-400">
+                                        Dominio de correo
+                                      </span>
+                                      <input
+                                        type="text"
+                                        placeholder="ej. empresa.com"
+                                        value={tenant.email_domain ?? ''}
+                                        onChange={(e) =>
+                                          onUpdateTenantBrand(tenant.id, {
+                                            email_domain: e.target.value.trim() || null,
+                                          })
+                                        }
+                                        className="w-full bg-slate-900 border border-slate-700 rounded-md px-2 py-1.5 text-xs text-slate-100"
+                                      />
+                                    </label>
+
+                                    <div className="space-y-1">
+                                      <span className="text-[11px] text-slate-400 block">
+                                        Logo de la empresa
+                                      </span>
+                                      <label className="inline-flex items-center justify-center gap-1.5 w-full px-2.5 py-1.5 rounded-md bg-slate-900 border border-slate-700 hover:border-indigo-500/50 text-xs text-slate-200 cursor-pointer">
+                                        <ImagePlus className="h-3.5 w-3.5 text-indigo-400" />
+                                        {tenant.logo_url ? 'Cambiar logo' : 'Subir logo'}
+                                        <input
+                                          type="file"
+                                          accept="image/*"
+                                          onChange={(e) =>
+                                            handleLogoFileUpload(tenant.id, e)
+                                          }
+                                          className="hidden"
+                                        />
+                                      </label>
+                                    </div>
+
+                                    <label className="sm:col-span-2 lg:col-span-4 space-y-1">
+                                      <span className="text-[11px] text-slate-400">
+                                        Frase de bienvenida en el inicio
+                                      </span>
+                                      <input
+                                        type="text"
+                                        value={tenant.tagline}
+                                        onChange={(e) =>
+                                          onUpdateTenantBrand(tenant.id, {
+                                            tagline: e.target.value,
+                                          })
+                                        }
+                                        className="w-full bg-slate-900 border border-slate-700 rounded-md px-2.5 py-1.5 text-xs text-slate-100"
+                                      />
+                                    </label>
                                   </div>
                                 </div>
                               </div>

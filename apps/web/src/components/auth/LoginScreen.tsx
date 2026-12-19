@@ -1,16 +1,25 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Lock,
   Mail,
   Moon,
   ShieldCheck,
+  Sparkles,
   Sun,
   X,
 } from 'lucide-react';
+import { apiClient } from '../../lib/apiClient';
 import { AppUser, Tenant } from '../../types/domain';
 import { EntonLogo } from '../common/EntonLogo';
 import { StatusBadge } from '../common/StatusBadge';
+import {
+  ActiveLoginBrand,
+  CompanyBrandEmblem,
+  DEFAULT_ENTON_BRAND,
+  DynamicBrandBackdrop,
+  LOGIN_MOTION_LABELS,
+} from './DynamicBrandBackdrop';
 
 const REMEMBERED_ACCOUNTS_KEY = 'enton-growth-remembered-accounts';
 
@@ -19,6 +28,7 @@ interface RememberedAccount {
   name: string;
   role_label: string;
   tenant_name: string | null;
+  tenant_slug: string | null;
   is_agency: boolean;
   accentColor: string;
   initials: string;
@@ -45,6 +55,20 @@ function saveRememberedAccounts(list: RememberedAccount[]): void {
   }
 }
 
+function tenantToActiveBrand(t: Tenant): ActiveLoginBrand {
+  return {
+    isDefaultEnton: false,
+    name: t.name,
+    initials: t.initials,
+    industry: t.industry,
+    logo_url: t.logo_url,
+    brand_primary: t.brand_primary,
+    brand_secondary: t.brand_secondary,
+    login_motion: t.login_motion,
+    tagline: t.tagline,
+  };
+}
+
 interface LoginScreenProps {
   tenants: Tenant[];
   theme: 'dark' | 'light';
@@ -69,7 +93,74 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   >(() => loadRememberedAccounts());
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [remoteUrlBrand, setRemoteUrlBrand] = useState<ActiveLoginBrand | null>(
+    null
+  );
   const passwordInputRef = useRef<HTMLInputElement>(null);
+
+  // Leer ?empresa=<slug> de la URL (enlace personalizado de cada cliente)
+  const urlEmpresaSlug = useMemo(() => {
+    if (typeof window === 'undefined') return null;
+    const params = new URLSearchParams(window.location.search);
+    return params.get('empresa')?.trim().toLowerCase() || null;
+  }, []);
+
+  useEffect(() => {
+    if (!urlEmpresaSlug) return;
+    let cancelled = false;
+    apiClient
+      .getTenantBrand(urlEmpresaSlug)
+      .then(({ brand }) => {
+        if (cancelled || !brand) return;
+        const initials = brand.name
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((w) => w[0]?.toUpperCase() ?? '')
+          .join('');
+        setRemoteUrlBrand({
+          isDefaultEnton: false,
+          name: brand.name,
+          initials: initials || 'EM',
+          industry: brand.industry,
+          logo_url: brand.logo_url,
+          brand_primary: brand.brand_primary,
+          brand_secondary: brand.brand_secondary,
+          login_motion: brand.login_motion,
+          tagline: brand.tagline,
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [urlEmpresaSlug]);
+
+  // Determinar la marca y dinamismo activos en vivo:
+  // 1) Dominio del correo escrito (ej. @lumiaskincare.com -> muta en vivo!)
+  // 2) Parámetro ?empresa=<slug> en la URL (remoto o local)
+  // 3) Marca oficial EntonGrowth por defecto
+  const activeBrand: ActiveLoginBrand = useMemo(() => {
+    const typedDomain = email.includes('@')
+      ? email.split('@')[1]?.trim().toLowerCase()
+      : '';
+
+    if (typedDomain) {
+      const byDomain = tenants.find(
+        (t) => t.email_domain && t.email_domain.toLowerCase() === typedDomain
+      );
+      if (byDomain) return tenantToActiveBrand(byDomain);
+    }
+
+    if (urlEmpresaSlug) {
+      const localMatch = tenants.find(
+        (t) => t.slug.toLowerCase() === urlEmpresaSlug
+      );
+      if (localMatch) return tenantToActiveBrand(localMatch);
+      if (remoteUrlBrand) return remoteUrlBrand;
+    }
+
+    return DEFAULT_ENTON_BRAND;
+  }, [email, tenants, urlEmpresaSlug, remoteUrlBrand]);
 
   const persistAccountIfRequested = (user: AppUser) => {
     if (!rememberAccount) return;
@@ -80,8 +171,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       name: user.name,
       role_label: user.role_label,
       tenant_name: isAgency ? 'Vista de Agencia' : tenant?.name ?? 'Empresa',
+      tenant_slug: tenant?.slug ?? null,
       is_agency: isAgency,
-      accentColor: isAgency ? 'bg-indigo-600' : tenant?.accentColor ?? 'bg-slate-700',
+      accentColor: isAgency
+        ? 'bg-indigo-600'
+        : tenant?.accentColor ?? 'bg-slate-700',
       initials: tenant?.initials ?? user.name.slice(0, 2).toUpperCase(),
     };
     const next = [
@@ -128,29 +222,47 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const hasRemembered = rememberedAccounts.length > 0;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      {/* Barra superior minimalista con logo y botón de tema */}
-      <div className="h-16 px-6 flex items-center justify-between border-b border-slate-800/80">
+    <div className="relative min-h-screen bg-slate-950 text-slate-100 flex flex-col overflow-hidden">
+      {/* Fondo dinámico reactivo a la empresa */}
+      <DynamicBrandBackdrop brand={activeBrand} />
+
+      {/* Barra superior minimalista */}
+      <div className="relative z-10 h-16 px-6 flex items-center justify-between border-b border-slate-800/70 bg-slate-950/60 backdrop-blur-md">
         <EntonLogo subtitle="Plataforma Multi-Empresa" />
 
-        <button
-          type="button"
-          onClick={onToggleTheme}
-          aria-label={
-            theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
-          }
-          className="h-9 w-9 inline-flex items-center justify-center rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500/50 text-slate-300 transition-transform active:scale-90"
-        >
-          {theme === 'dark' ? (
-            <Sun className="h-4 w-4 text-amber-400" />
-          ) : (
-            <Moon className="h-4 w-4 text-indigo-500" />
+        <div className="flex items-center gap-2.5">
+          {!activeBrand.isDefaultEnton && (
+            <span
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border bg-slate-900/80"
+              style={{
+                borderColor: `${activeBrand.brand_primary}55`,
+                color: activeBrand.brand_primary,
+              }}
+            >
+              <Sparkles className="h-3 w-3" />
+              {activeBrand.name} · {LOGIN_MOTION_LABELS[activeBrand.login_motion].name}
+            </span>
           )}
-        </button>
+
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={
+              theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
+            }
+            className="h-9 w-9 inline-flex items-center justify-center rounded-lg bg-slate-900/90 border border-slate-800 hover:border-indigo-500/50 text-slate-300 transition-transform active:scale-90"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-4 w-4 text-amber-400" />
+            ) : (
+              <Moon className="h-4 w-4 text-indigo-500" />
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Contenido centrado */}
-      <div className="flex-1 flex items-center justify-center p-6">
+      <div className="relative z-10 flex-1 flex items-center justify-center p-6">
         <div
           className={`w-full ${
             hasRemembered
@@ -158,19 +270,26 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               : 'max-w-md'
           }`}
         >
-          {/* Formulario limpio de inicio de sesión */}
+          {/* Tarjeta principal con emblema dinámico de la empresa */}
           <div
             className={`${
               hasRemembered ? 'lg:col-span-6' : ''
-            } rounded-2xl bg-slate-900/90 border border-slate-800 p-7 flex flex-col justify-between gap-6`}
+            } rounded-2xl bg-slate-900/85 backdrop-blur-xl border p-7 flex flex-col justify-between gap-6 shadow-2xl transition-colors duration-500`}
+            style={{ borderColor: `${activeBrand.brand_primary}35` }}
           >
-            <div className="space-y-2">
-              <h1 className="text-xl font-semibold text-slate-100">
-                Iniciar Sesión
-              </h1>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Ingresa con tu correo y contraseña para acceder al panel de tu empresa.
-              </p>
+            {/* Cabecera animada con el logo de la empresa */}
+            <div className="flex flex-col items-center text-center gap-3 pt-1">
+              <CompanyBrandEmblem brand={activeBrand} size="lg" />
+              <div className="space-y-1">
+                <h1 className="text-xl font-semibold text-slate-100 tracking-tight">
+                  {activeBrand.isDefaultEnton
+                    ? 'Iniciar Sesión'
+                    : `Bienvenido a ${activeBrand.name}`}
+                </h1>
+                <p className="text-xs text-slate-400 leading-relaxed max-w-xs mx-auto">
+                  {activeBrand.tagline}
+                </p>
+              </div>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4" autoComplete="on">
@@ -181,7 +300,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 >
                   Correo electrónico
                 </label>
-                <div className="flex items-center gap-2 bg-slate-950 border border-slate-800 focus-within:border-indigo-500 rounded-lg px-3 py-2.5">
+                <div className="flex items-center gap-2 bg-slate-950/90 border border-slate-800 focus-within:border-indigo-500 rounded-lg px-3 py-2.5">
                   <Mail className="h-4 w-4 text-slate-500 shrink-0" />
                   <input
                     id="login-email"
@@ -203,7 +322,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 >
                   Contraseña
                 </label>
-                <div className="flex items-center gap-2 bg-slate-950 border border-slate-800 focus-within:border-indigo-500 rounded-lg px-3 py-2.5">
+                <div className="flex items-center gap-2 bg-slate-950/90 border border-slate-800 focus-within:border-indigo-500 rounded-lg px-3 py-2.5">
                   <Lock className="h-4 w-4 text-slate-500 shrink-0" />
                   <input
                     ref={passwordInputRef}
@@ -238,27 +357,32 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white rounded-lg py-2.5 text-xs font-semibold transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 disabled:opacity-60 text-white rounded-lg py-2.5 text-xs font-semibold transition-all shadow-md hover:brightness-110 active:scale-[0.99]"
+                style={{
+                  background: `linear-gradient(135deg, ${activeBrand.brand_primary}, ${activeBrand.brand_secondary})`,
+                }}
               >
                 {submitting ? 'Verificando...' : 'Ingresar'}{' '}
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </form>
 
-            <p className="text-[11px] text-slate-500">
-              Acceso privado cifrado · EntonGrowth by Monni Agency
+            <p className="text-[11px] text-slate-500 text-center">
+              {activeBrand.isDefaultEnton
+                ? 'Acceso privado cifrado · EntonGrowth by Monni Agency'
+                : `${activeBrand.name} · Impulsado por EntonGrowth`}
             </p>
           </div>
 
           {/* Solo se muestra si el propio usuario guardó cuentas en ESTE navegador */}
           {hasRemembered && (
-            <div className="lg:col-span-6 rounded-2xl bg-slate-900/90 border border-slate-800 p-7 space-y-4">
+            <div className="lg:col-span-6 rounded-2xl bg-slate-900/85 backdrop-blur-xl border border-slate-800 p-7 space-y-4 shadow-2xl">
               <div>
                 <h2 className="text-sm font-semibold text-slate-100">
                   Cuentas guardadas en este navegador
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Haz clic en tu cuenta para rellenar tu correo y escribir tu contraseña.
+                  Haz clic en tu cuenta para activar su identidad visual y escribir tu contraseña.
                 </p>
               </div>
 
@@ -266,7 +390,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 {rememberedAccounts.map((acc) => (
                   <div
                     key={acc.email}
-                    className="rounded-xl border border-slate-800 bg-slate-950/70 hover:border-indigo-500/40 transition-colors p-3 flex items-center justify-between gap-2"
+                    className="rounded-xl border border-slate-800 bg-slate-950/75 hover:border-indigo-500/40 transition-colors p-3 flex items-center justify-between gap-2"
                   >
                     <button
                       type="button"

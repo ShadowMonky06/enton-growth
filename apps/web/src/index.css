@@ -164,6 +164,128 @@ html.light .bg-slate-900\/90 {
   z-index: 9999;
 }
 
+/* ============================================================================
+   Dinamismos de Inicio por Empresa (Login White-Label Animado)
+   ============================================================================ */
+@keyframes eg-aurora-drift {
+  0%,
+  100% {
+    transform: translate3d(-6%, -4%, 0) scale(1) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(8%, 6%, 0) scale(1.14) rotate(8deg);
+  }
+}
+
+@keyframes eg-aurora-counter {
+  0%,
+  100% {
+    transform: translate3d(6%, 5%, 0) scale(1.06) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-8%, -6%, 0) scale(0.95) rotate(-10deg);
+  }
+}
+
+@keyframes eg-pulse-ring {
+  0% {
+    transform: translate(-50%, -50%) scale(0.55);
+    opacity: 0.6;
+  }
+  70% {
+    opacity: 0.16;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.15);
+    opacity: 0;
+  }
+}
+
+@keyframes eg-orb-float-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(38px, -28px, 0) scale(1.08);
+  }
+  66% {
+    transform: translate3d(-24px, 22px, 0) scale(0.94);
+  }
+}
+
+@keyframes eg-orb-float-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  40% {
+    transform: translate3d(-44px, 30px, 0) scale(1.1);
+  }
+  75% {
+    transform: translate3d(26px, -22px, 0) scale(0.92);
+  }
+}
+
+@keyframes eg-beam-slide {
+  0% {
+    transform: translate3d(-30%, -30%, 0) rotate(-32deg);
+    opacity: 0.18;
+  }
+  50% {
+    transform: translate3d(12%, 12%, 0) rotate(-32deg);
+    opacity: 0.36;
+  }
+  100% {
+    transform: translate3d(-30%, -30%, 0) rotate(-32deg);
+    opacity: 0.18;
+  }
+}
+
+@keyframes eg-logo-breathe {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.03);
+  }
+}
+
+.animate-eg-aurora-a {
+  animation: eg-aurora-drift 13s ease-in-out infinite;
+}
+.animate-eg-aurora-b {
+  animation: eg-aurora-counter 17s ease-in-out infinite;
+}
+.animate-eg-pulse-ring {
+  animation: eg-pulse-ring 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.animate-eg-orb-a {
+  animation: eg-orb-float-a 11s ease-in-out infinite;
+}
+.animate-eg-orb-b {
+  animation: eg-orb-float-b 14s ease-in-out infinite;
+}
+.animate-eg-beam {
+  animation: eg-beam-slide 10s ease-in-out infinite;
+}
+.animate-eg-logo {
+  animation: eg-logo-breathe 4.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-eg-aurora-a,
+  .animate-eg-aurora-b,
+  .animate-eg-pulse-ring,
+  .animate-eg-orb-a,
+  .animate-eg-orb-b,
+  .animate-eg-beam,
+  .animate-eg-logo {
+    animation: none;
+  }
+}
+
 @layer base {
   body {
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';

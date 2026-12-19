@@ -15,6 +15,14 @@ const createTenantSchema = z.object({
   plan: z.enum(['Prueba', 'Pro', 'Escala']).default('Pro'),
   enabled_modules: z.array(z.string()).min(1),
   enabled_integrations: z.array(z.string()).default([]),
+  logo_url: z.string().nullable().optional(),
+  brand_primary: z.string().default('#6366f1'),
+  brand_secondary: z.string().default('#8b5cf6'),
+  login_motion: z
+    .enum(['aurora', 'pulse-grid', 'floating-orbs', 'diagonal-beams'])
+    .default('diagonal-beams'),
+  tagline: z.string().default('Control inteligente de ventas y publicidad'),
+  email_domain: z.string().nullable().optional(),
 });
 
 const patchTenantSchema = z.object({
@@ -22,6 +30,14 @@ const patchTenantSchema = z.object({
   plan: z.enum(['Prueba', 'Pro', 'Escala']).optional(),
   enabled_modules: z.array(z.string()).min(1).optional(),
   enabled_integrations: z.array(z.string()).optional(),
+  logo_url: z.string().nullable().optional(),
+  brand_primary: z.string().optional(),
+  brand_secondary: z.string().optional(),
+  login_motion: z
+    .enum(['aurora', 'pulse-grid', 'floating-orbs', 'diagonal-beams'])
+    .optional(),
+  tagline: z.string().optional(),
+  email_domain: z.string().nullable().optional(),
 });
 
 const createUserSchema = z.object({
@@ -89,8 +105,10 @@ agencyRoutes.post('/tenants', async (c) => {
   const status = data.plan === 'Prueba' ? 'trial' : 'active';
 
   await c.env.DB.prepare(
-    `INSERT INTO tenants (id, slug, name, industry, currency, plan, status, enabled_modules, enabled_integrations)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO tenants
+       (id, slug, name, industry, currency, plan, status, enabled_modules, enabled_integrations,
+        logo_url, brand_primary, brand_secondary, login_motion, tagline, email_domain)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   )
     .bind(
       id,
@@ -101,7 +119,13 @@ agencyRoutes.post('/tenants', async (c) => {
       data.plan,
       status,
       JSON.stringify(data.enabled_modules),
-      JSON.stringify(data.enabled_integrations)
+      JSON.stringify(data.enabled_integrations),
+      data.logo_url ?? null,
+      data.brand_primary,
+      data.brand_secondary,
+      data.login_motion,
+      data.tagline,
+      data.email_domain ?? null
     )
     .run();
 
@@ -163,6 +187,36 @@ agencyRoutes.patch('/tenants/:id', async (c) => {
       `UPDATE users SET allowed_integrations = ?, updated_at = datetime('now') WHERE tenant_id = ?`
     )
       .bind(json, tenantId)
+      .run();
+  }
+  if (
+    d.logo_url !== undefined ||
+    d.brand_primary ||
+    d.brand_secondary ||
+    d.login_motion ||
+    d.tagline !== undefined ||
+    d.email_domain !== undefined
+  ) {
+    await c.env.DB.prepare(
+      `UPDATE tenants
+       SET logo_url = COALESCE(?, logo_url),
+           brand_primary = COALESCE(?, brand_primary),
+           brand_secondary = COALESCE(?, brand_secondary),
+           login_motion = COALESCE(?, login_motion),
+           tagline = COALESCE(?, tagline),
+           email_domain = COALESCE(?, email_domain),
+           updated_at = datetime('now')
+       WHERE id = ?`
+    )
+      .bind(
+        d.logo_url ?? null,
+        d.brand_primary ?? null,
+        d.brand_secondary ?? null,
+        d.login_motion ?? null,
+        d.tagline ?? null,
+        d.email_domain ?? null,
+        tenantId
+      )
       .run();
   }
 

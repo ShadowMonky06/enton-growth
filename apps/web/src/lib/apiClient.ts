@@ -2,6 +2,7 @@ import {
   ClientModuleId,
   CommissionRule,
   IntegrationProvider,
+  LoginMotionStyle,
   Product,
   RecommendationStatus,
   TenantPlan,
@@ -122,6 +123,22 @@ export const apiClient = {
       body: { current_password, new_password },
     }),
 
+  getTenantBrand: (slug: string) =>
+    request<{
+      brand: {
+        id: string;
+        slug: string;
+        name: string;
+        industry: string;
+        logo_url: string | null;
+        brand_primary: string;
+        brand_secondary: string;
+        login_motion: LoginMotionStyle;
+        tagline: string;
+        email_domain: string | null;
+      };
+    }>(`/api/auth/brand/${encodeURIComponent(slug)}`, { timeoutMs: 3000 }),
+
   getProducts: (tenantId?: string) =>
     request<{ products: Product[] }>('/api/products', { tenantId }),
 
@@ -183,6 +200,12 @@ export const apiClient = {
     currency: string;
     enabled_modules: ClientModuleId[];
     enabled_integrations: IntegrationProvider[];
+    logo_url?: string | null;
+    brand_primary?: string;
+    brand_secondary?: string;
+    login_motion?: LoginMotionStyle;
+    tagline?: string;
+    email_domain?: string | null;
   }) =>
     request<{ id: string; slug: string }>('/api/agency/tenants', {
       method: 'POST',
@@ -195,6 +218,12 @@ export const apiClient = {
       status?: 'active' | 'trial' | 'suspended';
       enabled_modules?: ClientModuleId[];
       enabled_integrations?: IntegrationProvider[];
+      logo_url?: string | null;
+      brand_primary?: string;
+      brand_secondary?: string;
+      login_motion?: LoginMotionStyle;
+      tagline?: string;
+      email_domain?: string | null;
     }
   ) =>
     request<{ ok: boolean }>(`/api/agency/tenants/${tenantId}`, {

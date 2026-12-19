@@ -129,9 +129,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
               className="w-full flex items-center gap-2.5 p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500/40 transition-colors text-left"
             >
               <div
-                className={`h-8 w-8 rounded-full ${activeTenant.accentColor} text-white text-xs font-bold flex items-center justify-center shrink-0`}
+                className="h-8 w-8 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0 overflow-hidden border border-slate-700"
+                style={{
+                  background: activeTenant.logo_url
+                    ? '#ffffff'
+                    : `linear-gradient(135deg, ${activeTenant.brand_primary}, ${activeTenant.brand_secondary})`,
+                }}
               >
-                {activeTenant.initials}
+                {activeTenant.logo_url ? (
+                  <img
+                    src={activeTenant.logo_url}
+                    alt={activeTenant.name}
+                    className="h-full w-full object-contain p-0.5"
+                  />
+                ) : (
+                  activeTenant.initials
+                )}
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold text-slate-100 truncate">
@@ -188,9 +201,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ) : (
           <div className="w-full flex items-center gap-2.5 p-2 rounded-lg bg-slate-900 border border-slate-800">
             <div
-              className={`h-8 w-8 rounded-full ${activeTenant.accentColor} text-white text-xs font-bold flex items-center justify-center shrink-0`}
+              className="h-8 w-8 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0 overflow-hidden border border-slate-700"
+              style={{
+                background: activeTenant.logo_url
+                  ? '#ffffff'
+                  : `linear-gradient(135deg, ${activeTenant.brand_primary}, ${activeTenant.brand_secondary})`,
+              }}
             >
-              {activeTenant.initials}
+              {activeTenant.logo_url ? (
+                <img
+                  src={activeTenant.logo_url}
+                  alt={activeTenant.name}
+                  className="h-full w-full object-contain p-0.5"
+                />
+              ) : (
+                activeTenant.initials
+              )}
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold text-slate-100 truncate">

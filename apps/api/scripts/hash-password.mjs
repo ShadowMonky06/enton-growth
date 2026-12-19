@@ -32,8 +32,8 @@ const toHex = (u8) =>
 const hash = `pbkdf2_sha256$${ITERATIONS}$${toHex(salt)}$${toHex(new Uint8Array(bits))}`;
 console.log('\nHash PBKDF2-SHA256 generado:\n');
 console.log(hash);
-console.log('\nComando SQL para actualizar en Cloudflare D1 remoto:\n');
+console.log('\nComando SQL para actualizar en Cloudflare D1 remoto (PowerShell):\n');
 console.log(
-  `npx wrangler d1 execute enton-growth-db --remote --command="UPDATE users SET password_hash = '${hash}' WHERE email = '${email}';"`
+  `npx wrangler d1 execute enton-growth-db --remote --command='UPDATE users SET password_hash = ''${hash}'' WHERE email = ''${email}'';'`
 );
 console.log('');
