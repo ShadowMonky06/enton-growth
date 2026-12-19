@@ -116,6 +116,12 @@ export const apiClient = {
 
   logout: () => setAuthToken(null),
 
+  changePassword: (current_password: string, new_password: string) =>
+    request<{ ok: boolean }>('/api/auth/change-password', {
+      method: 'POST',
+      body: { current_password, new_password },
+    }),
+
   getProducts: (tenantId?: string) =>
     request<{ products: Product[] }>('/api/products', { tenantId }),
 
@@ -199,12 +205,19 @@ export const apiClient = {
   createAgencyUser: (payload: {
     name: string;
     email: string;
+    password: string;
     role_label: string;
     tenant_id: string;
   }) =>
     request<{ id: string }>('/api/agency/users', {
       method: 'POST',
       body: payload,
+    }),
+
+  resetAgencyUserPassword: (userId: string, new_password: string) =>
+    request<{ ok: boolean }>(`/api/agency/users/${userId}/password`, {
+      method: 'PATCH',
+      body: { new_password },
     }),
 
   patchAgencyUser: (

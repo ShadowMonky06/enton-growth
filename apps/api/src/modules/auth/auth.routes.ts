@@ -2,12 +2,20 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import { signJwt } from '../../lib/auth';
 import { apiLogger } from '../../lib/logger';
+import { hashPassword, verifyPassword } from '../../lib/password';
 import { requireAuth } from '../../middleware/auth.middleware';
 import { AppEnv, UserRole } from '../../types/env';
 
 const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(1),
+});
+
+const changePasswordSchema = z.object({
+  current_password: z.string().min(1),
+  new_password: z
+    .string()
+    .min(8, 'La nueva contraseña debe tener al menos 8 caracteres.'),
 });
 
 interface UserDbRow {
@@ -45,7 +53,7 @@ authRoutes.post('/login', async (c) => {
 
   if (!user) {
     apiLogger.warn('AUTH', 'LOGIN_USER_NOT_FOUND', { email: parsed.data.email });
-    return c.json({ error: 'Credenciales inválidas.' }, 401);
+    return c.json({ error: 'Correo o contraseña incorrectos.' }, 401);
   }
 
   if (user.active !== 1) {
@@ -53,7 +61,25 @@ authRoutes.post('/login', async (c) => {
     return c.json({ error: 'Tu usuario está desactivado por la agencia.' }, 403);
   }
 
-  // TODO: CONECTAR_REAL — Verificar password_hash con PBKDF2 / scrypt en producción
+  if (!user.password_hash.startsWith('pbkdf2_sha256$')) {
+    apiLogger.warn('AUTH', 'LOGIN_PASSWORD_NOT_INITIALIZED', {
+      user_id: user.id,
+    });
+    return c.json(
+      {
+        error:
+          'Contraseña aún no inicializada. Ejecuta el script hash-password o pide al administrador asignarla.',
+      },
+      403
+    );
+  }
+
+  const valid = await verifyPassword(parsed.data.password, user.password_hash);
+  if (!valid) {
+    apiLogger.warn('AUTH', 'LOGIN_INVALID_PASSWORD', { user_id: user.id });
+    return c.json({ error: 'Correo o contraseña incorrectos.' }, 401);
+  }
+
   const authPayload = {
     userId: user.id,
     email: user.email,
@@ -79,6 +105,52 @@ authRoutes.post('/login', async (c) => {
       role_label: user.role_label,
     },
   });
+});
+
+authRoutes.post('/change-password', requireAuth, async (c) => {
+  const currentUser = c.get('user');
+  const body = await c.req.json().catch(() => null);
+  const parsed = changePasswordSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json(
+      {
+        error:
+          parsed.error.issues[0]?.message || 'Datos de contraseña inválidos.',
+      },
+      400
+    );
+  }
+
+  const row = await c.env.DB.prepare(
+    'SELECT password_hash FROM users WHERE id = ?'
+  )
+    .bind(currentUser.userId)
+    .first<{ password_hash: string }>();
+
+  if (!row) {
+    return c.json({ error: 'Usuario no encontrado.' }, 404);
+  }
+
+  const matches = await verifyPassword(
+    parsed.data.current_password,
+    row.password_hash
+  );
+  if (!matches) {
+    apiLogger.warn('AUTH', 'CHANGE_PASSWORD_WRONG_CURRENT', {
+      user_id: currentUser.userId,
+    });
+    return c.json({ error: 'La contraseña actual es incorrecta.' }, 401);
+  }
+
+  const nextHash = await hashPassword(parsed.data.new_password);
+  await c.env.DB.prepare(
+    `UPDATE users SET password_hash = ?, updated_at = datetime('now') WHERE id = ?`
+  )
+    .bind(nextHash, currentUser.userId)
+    .run();
+
+  apiLogger.info('AUTH', 'PASSWORD_CHANGED', { user_id: currentUser.userId });
+  return c.json({ ok: true });
 });
 
 authRoutes.get('/me', requireAuth, (c) => {

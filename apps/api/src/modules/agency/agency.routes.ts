@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { apiLogger } from '../../lib/logger';
+import { hashPassword } from '../../lib/password';
 import {
   requireAgencyAdmin,
   requireAuth,
@@ -26,8 +27,17 @@ const patchTenantSchema = z.object({
 const createUserSchema = z.object({
   name: z.string().min(2),
   email: z.string().email(),
+  password: z
+    .string()
+    .min(8, 'La contraseña debe tener al menos 8 caracteres.'),
   role_label: z.string().default('Usuario Comercial'),
   tenant_id: z.string().min(1),
+});
+
+const resetUserPasswordSchema = z.object({
+  new_password: z
+    .string()
+    .min(8, 'La nueva contraseña debe tener al menos 8 caracteres.'),
 });
 
 const patchUserSchema = z.object({
@@ -195,13 +205,16 @@ agencyRoutes.post('/users', async (c) => {
   }
 
   const id = `usr-${crypto.randomUUID().slice(0, 8)}`;
+  const passwordHash = await hashPassword(parsed.data.password);
+
   await c.env.DB.prepare(
     `INSERT INTO users (id, email, password_hash, name, role, role_label, tenant_id, active, allowed_modules, allowed_integrations)
-     VALUES (?, ?, 'TEMP_HASH_INVITE', ?, 'CLIENT_MEMBER', ?, ?, 1, ?, ?)`
+     VALUES (?, ?, ?, ?, 'CLIENT_MEMBER', ?, ?, 1, ?, ?)`
   )
     .bind(
       id,
       parsed.data.email.trim().toLowerCase(),
+      passwordHash,
       parsed.data.name,
       parsed.data.role_label,
       parsed.data.tenant_id,
@@ -290,6 +303,36 @@ agencyRoutes.patch('/users/:id', async (c) => {
   apiLogger.info('AGENCY', 'CLIENT_USER_UPDATED', {
     user_id: userId,
     changes: Object.keys(d),
+    actor: c.get('user').userId,
+  });
+
+  return c.json({ ok: true, user_id: userId });
+});
+
+agencyRoutes.patch('/users/:id/password', async (c) => {
+  const userId = c.req.param('id');
+  const body = await c.req.json().catch(() => null);
+  const parsed = resetUserPasswordSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json(
+      { error: parsed.error.issues[0]?.message || 'Contraseña inválida.' },
+      400
+    );
+  }
+
+  const nextHash = await hashPassword(parsed.data.new_password);
+  const result = await c.env.DB.prepare(
+    `UPDATE users SET password_hash = ?, updated_at = datetime('now') WHERE id = ?`
+  )
+    .bind(nextHash, userId)
+    .run();
+
+  if ((result.meta.changes ?? 0) === 0) {
+    return c.json({ error: 'Usuario no encontrado.' }, 404);
+  }
+
+  apiLogger.info('AGENCY', 'CLIENT_PASSWORD_RESET', {
+    user_id: userId,
     actor: c.get('user').userId,
   });
 

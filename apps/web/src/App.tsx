@@ -211,24 +211,45 @@ export const App: React.FC = () => {
     );
   }, [integrations, activeTenant.id, currentUser]);
 
-  const handleLogin = async (user: AppUser) => {
-    setCurrentUserId(user.id);
-    if (user.role === 'AGENCY_ADMIN') {
-      setViewMode('agency');
-    } else {
-      if (user.tenant_id) {
-        setActiveTenantId(user.tenant_id);
-      }
-      setViewMode('tenant');
-      const firstAllowed = user.allowed_modules[0] ?? 'control-center';
-      setActiveModule(firstAllowed);
-    }
-
-    // Intentar autenticación real contra Cloudflare Workers + D1 (con fallback controlado a demo)
+  const handleLogin = async (
+    email: string,
+    password: string
+  ): Promise<{ user?: AppUser; error?: string }> => {
     try {
-      await apiClient.login(user.email, 'demo');
+      const authRes = await apiClient.login(email, password);
+      const apiUser: AppUser = {
+        id: authRes.user.userId,
+        name: authRes.user.name,
+        email: authRes.user.email,
+        role: authRes.user.role as AppUser['role'],
+        role_label: authRes.user.role_label,
+        tenant_id: authRes.user.tenantId,
+        active: true,
+        allowed_modules: authRes.user.allowedModules as ClientModuleId[],
+        allowed_integrations: authRes.user
+          .allowedIntegrations as IntegrationProvider[],
+      };
+
+      // Asegurar que el usuario exista en el estado local
+      setUsers((prev) =>
+        prev.some((u) => u.id === apiUser.id)
+          ? prev.map((u) => (u.id === apiUser.id ? apiUser : u))
+          : [...prev, apiUser]
+      );
+      setCurrentUserId(apiUser.id);
       setApiMode('live');
-      const targetTenant = user.tenant_id ?? activeTenantId;
+
+      if (apiUser.role === 'AGENCY_ADMIN') {
+        setViewMode('agency');
+      } else {
+        if (apiUser.tenant_id) {
+          setActiveTenantId(apiUser.tenant_id);
+        }
+        setViewMode('tenant');
+        setActiveModule(apiUser.allowed_modules[0] ?? 'control-center');
+      }
+
+      const targetTenant = apiUser.tenant_id ?? activeTenantId;
       const [prodRes, commRes] = await Promise.all([
         apiClient.getProducts(targetTenant).catch(() => null),
         apiClient.getCommissions(targetTenant).catch(() => null),
@@ -239,25 +260,46 @@ export const App: React.FC = () => {
       if (commRes?.commission_rules && commRes.commission_rules.length > 0) {
         setCommissionRules(commRes.commission_rules);
       }
-      appLogger.info('UI', 'API_LIVE_CONNECTED', {
-        api: apiClient.baseUrl,
-        user_id: user.id,
-        tenant_id: targetTenant,
-      });
-    } catch {
-      setApiMode('demo');
-      appLogger.warn('UI', 'API_FALLBACK_DEMO_MODE', {
-        api: apiClient.baseUrl,
-        reason: 'Worker local no disponible; operando con mocks controlados.',
-      });
-    }
 
-    appLogger.info('UI', 'USER_LOGGED_IN', {
-      user_id: user.id,
-      role: user.role,
-      tenant_id: user.tenant_id,
-    });
-    refreshLogs();
+      appLogger.info('UI', 'API_LIVE_LOGIN_SUCCESS', {
+        user_id: apiUser.id,
+        role: apiUser.role,
+        tenant_id: apiUser.tenant_id,
+      });
+      refreshLogs();
+      return { user: apiUser };
+    } catch (err) {
+      // Si el backend respondió explícitamente 400/401/403, respetar el rechazo de contraseña
+      if (err instanceof ApiError) {
+        return { error: err.message };
+      }
+
+      // Solo si el Worker no está disponible en red (modo offline local), fallback controlado
+      const localUser = users.find(
+        (u) => u.email.toLowerCase() === email.toLowerCase()
+      );
+      if (!localUser) {
+        return { error: 'Correo o contraseña incorrectos.' };
+      }
+      if (!localUser.active) {
+        return { error: 'Este usuario está desactivado.' };
+      }
+
+      setApiMode('demo');
+      setCurrentUserId(localUser.id);
+      if (localUser.role === 'AGENCY_ADMIN') {
+        setViewMode('agency');
+      } else {
+        if (localUser.tenant_id) setActiveTenantId(localUser.tenant_id);
+        setViewMode('tenant');
+        setActiveModule(localUser.allowed_modules[0] ?? 'control-center');
+      }
+      appLogger.warn('UI', 'API_FALLBACK_DEMO_LOGIN', {
+        user_id: localUser.id,
+      });
+      refreshLogs();
+      return { user: localUser };
+    }
   };
 
   const handleLogout = () => {
@@ -557,9 +599,13 @@ export const App: React.FC = () => {
   const handleCreateUser = (payload: {
     name: string;
     email: string;
+    password: string;
     role_label: string;
     tenant_id: string;
   }) => {
+    if (apiMode === 'live') {
+      apiClient.createAgencyUser(payload).catch(() => undefined);
+    }
     const targetTenant = tenants.find((t) => t.id === payload.tenant_id);
     const created: AppUser = {
       id: `usr-${Date.now()}`,
@@ -587,6 +633,44 @@ export const App: React.FC = () => {
       `Nuevo usuario asignado: ${created.name} (${created.email}).`
     );
     refreshLogs();
+  };
+
+  const handleChangeOwnPassword = async (
+    currentPassword: string,
+    newPassword: string
+  ): Promise<string | null> => {
+    if (apiMode !== 'live') {
+      return 'Conecta el Worker API para cambiar tu contraseña en D1.';
+    }
+    try {
+      await apiClient.changePassword(currentPassword, newPassword);
+      appLogger.info('UI', 'ADMIN_PASSWORD_CHANGED');
+      refreshLogs();
+      return null;
+    } catch (err) {
+      return err instanceof ApiError
+        ? err.message
+        : 'No se pudo actualizar la contraseña.';
+    }
+  };
+
+  const handleResetUserPassword = async (
+    userId: string,
+    newPassword: string
+  ): Promise<string | null> => {
+    if (apiMode !== 'live') {
+      return 'Conecta el Worker API para actualizar contraseñas en D1.';
+    }
+    try {
+      await apiClient.resetAgencyUserPassword(userId, newPassword);
+      appLogger.info('UI', 'CLIENT_PASSWORD_RESET', { userId });
+      refreshLogs();
+      return null;
+    } catch (err) {
+      return err instanceof ApiError
+        ? err.message
+        : 'No se pudo restablecer la contraseña.';
+    }
   };
 
   const pushActivity = (
@@ -1027,7 +1111,6 @@ export const App: React.FC = () => {
   if (!currentUser) {
     return (
       <LoginScreen
-        users={users}
         tenants={tenants}
         theme={theme}
         onToggleTheme={handleToggleTheme}
@@ -1062,6 +1145,8 @@ export const App: React.FC = () => {
           onToggleUserModule={handleToggleUserModule}
           onToggleUserIntegration={handleToggleUserIntegration}
           onCreateUser={handleCreateUser}
+          onChangeOwnPassword={handleChangeOwnPassword}
+          onResetUserPassword={handleResetUserPassword}
           onUpdateRequestStatus={handleUpdateRequestStatus}
           onCreateRequest={handleCreateRequest}
         />

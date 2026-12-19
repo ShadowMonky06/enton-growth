@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ArrowRight,
   Lock,
@@ -46,15 +46,16 @@ function saveRememberedAccounts(list: RememberedAccount[]): void {
 }
 
 interface LoginScreenProps {
-  users: AppUser[];
   tenants: Tenant[];
   theme: 'dark' | 'light';
   onToggleTheme: (e: React.MouseEvent<HTMLButtonElement>) => void;
-  onLogin: (user: AppUser) => void;
+  onLogin: (
+    email: string,
+    password: string
+  ) => Promise<{ user?: AppUser; error?: string }>;
 }
 
 export const LoginScreen: React.FC<LoginScreenProps> = ({
-  users,
   tenants,
   theme,
   onToggleTheme,
@@ -66,7 +67,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const [rememberedAccounts, setRememberedAccounts] = useState<
     RememberedAccount[]
   >(() => loadRememberedAccounts());
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const passwordInputRef = useRef<HTMLInputElement>(null);
 
   const persistAccountIfRequested = (user: AppUser) => {
     if (!rememberAccount) return;
@@ -100,36 +103,26 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   };
 
   const handleSelectRemembered = (acc: RememberedAccount) => {
-    const found = users.find(
-      (u) => u.email.toLowerCase() === acc.email.toLowerCase()
-    );
-    if (!found || !found.active) {
-      setEmail(acc.email);
-      setPassword('');
-      setError('Esta cuenta ya no está activa o requiere nueva verificación.');
-      return;
-    }
+    setEmail(acc.email);
+    setPassword('');
     setError(null);
-    onLogin(found);
+    passwordInputRef.current?.focus();
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // TODO: CONECTAR_REAL — Validar contraseña real contra POST /api/auth/login
-    const found = users.find(
-      (u) => u.email.toLowerCase() === email.trim().toLowerCase()
-    );
-    if (!found) {
-      setError('Correo o contraseña incorrectos.');
-      return;
-    }
-    if (!found.active) {
-      setError('Este usuario está desactivado. Contacta al administrador.');
-      return;
-    }
     setError(null);
-    persistAccountIfRequested(found);
-    onLogin(found);
+    setSubmitting(true);
+    try {
+      const result = await onLogin(email.trim(), password);
+      if (result.error) {
+        setError(result.error);
+      } else if (result.user) {
+        persistAccountIfRequested(result.user);
+      }
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const hasRemembered = rememberedAccounts.length > 0;
@@ -213,6 +206,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 <div className="flex items-center gap-2 bg-slate-950 border border-slate-800 focus-within:border-indigo-500 rounded-lg px-3 py-2.5">
                   <Lock className="h-4 w-4 text-slate-500 shrink-0" />
                   <input
+                    ref={passwordInputRef}
                     id="login-password"
                     type="password"
                     value={password}
@@ -243,14 +237,16 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
               <button
                 type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg py-2.5 text-xs font-semibold transition-colors"
+                disabled={submitting}
+                className="w-full inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white rounded-lg py-2.5 text-xs font-semibold transition-colors"
               >
-                Ingresar <ArrowRight className="h-3.5 w-3.5" />
+                {submitting ? 'Verificando...' : 'Ingresar'}{' '}
+                <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </form>
 
             <p className="text-[11px] text-slate-500">
-              Acceso privado · EntonGrowth by Monni Agency
+              Acceso privado cifrado · EntonGrowth by Monni Agency
             </p>
           </div>
 
@@ -262,7 +258,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   Cuentas guardadas en este navegador
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Solo aparecen las sesiones que tú abriste y elegiste recordar en este dispositivo.
+                  Haz clic en tu cuenta para rellenar tu correo y escribir tu contraseña.
                 </p>
               </div>
 

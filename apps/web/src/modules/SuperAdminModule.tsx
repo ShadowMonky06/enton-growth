@@ -8,6 +8,7 @@ import {
   Eye,
   EyeOff,
   Inbox,
+  KeyRound,
   LogOut,
   Moon,
   PauseCircle,
@@ -87,9 +88,18 @@ interface SuperAdminModuleProps {
   onCreateUser: (payload: {
     name: string;
     email: string;
+    password: string;
     role_label: string;
     tenant_id: string;
   }) => void;
+  onChangeOwnPassword: (
+    currentPassword: string,
+    newPassword: string
+  ) => Promise<string | null>;
+  onResetUserPassword: (
+    userId: string,
+    newPassword: string
+  ) => Promise<string | null>;
   onUpdateRequestStatus: (requestId: string, status: TenantRequestStatus) => void;
   onCreateRequest: (
     req: Pick<
@@ -147,6 +157,8 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
   onToggleUserModule,
   onToggleUserIntegration,
   onCreateUser,
+  onChangeOwnPassword,
+  onResetUserPassword,
   onUpdateRequestStatus,
   onCreateRequest,
 }) => {
@@ -183,9 +195,16 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
   const [newUser, setNewUser] = useState({
     name: '',
     email: '',
+    password: '',
     role_label: 'Gerente Comercial',
     tenant_id: tenants[0]?.id ?? '',
   });
+  const [showOwnPwdModal, setShowOwnPwdModal] = useState(false);
+  const [ownCurrentPwd, setOwnCurrentPwd] = useState('');
+  const [ownNewPwd, setOwnNewPwd] = useState('');
+  const [ownPwdMsg, setOwnPwdMsg] = useState<string | null>(null);
+  const [clientResetPwd, setClientResetPwd] = useState('');
+  const [clientResetMsg, setClientResetMsg] = useState<string | null>(null);
 
   const [newReq, setNewReq] = useState<{
     tenant_id: string;
@@ -258,20 +277,56 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
 
   const handleSubmitNewUser = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newUser.name.trim() || !newUser.email.trim()) return;
+    if (!newUser.name.trim() || !newUser.email.trim() || newUser.password.length < 8)
+      return;
     onCreateUser({
       name: newUser.name.trim(),
       email: newUser.email.trim(),
+      password: newUser.password,
       role_label: newUser.role_label.trim() || 'Usuario Comercial',
       tenant_id: newUser.tenant_id,
     });
     setNewUser({
       name: '',
       email: '',
+      password: '',
       role_label: 'Gerente Comercial',
       tenant_id: tenants[0]?.id ?? '',
     });
     setShowNewUserForm(false);
+  };
+
+  const handleSubmitOwnPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setOwnPwdMsg(null);
+    const err = await onChangeOwnPassword(ownCurrentPwd, ownNewPwd);
+    if (err) {
+      setOwnPwdMsg(err);
+    } else {
+      setOwnCurrentPwd('');
+      setOwnNewPwd('');
+      setOwnPwdMsg('Contraseña actualizada correctamente.');
+      setTimeout(() => {
+        setShowOwnPwdModal(false);
+        setOwnPwdMsg(null);
+      }, 1200);
+    }
+  };
+
+  const handleSubmitClientReset = async (e: React.FormEvent, userId: string) => {
+    e.preventDefault();
+    if (clientResetPwd.length < 8) {
+      setClientResetMsg('La contraseña debe tener al menos 8 caracteres.');
+      return;
+    }
+    const err = await onResetUserPassword(userId, clientResetPwd);
+    if (err) {
+      setClientResetMsg(err);
+    } else {
+      setClientResetPwd('');
+      setClientResetMsg('Nueva contraseña guardada.');
+      setTimeout(() => setClientResetMsg(null), 2000);
+    }
   };
 
   const handleSubmitNewRequest = (e: React.FormEvent) => {
@@ -304,6 +359,15 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
           >
             <Terminal className="h-3.5 w-3.5" />
             Actividad ({logCount})
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowOwnPwdModal((v) => !v)}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-300 bg-slate-900 border border-slate-800 hover:border-indigo-500/40"
+          >
+            <KeyRound className="h-3.5 w-3.5" />
+            Mi clave
           </button>
 
           <button
@@ -852,7 +916,7 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
             {showNewUserForm && (
               <form
                 onSubmit={handleSubmitNewUser}
-                className="rounded-xl bg-slate-900/90 border border-indigo-500/40 p-4 grid grid-cols-1 md:grid-cols-5 gap-3"
+                className="rounded-xl bg-slate-900/90 border border-indigo-500/40 p-4 grid grid-cols-1 md:grid-cols-6 gap-3"
               >
                 <input
                   type="text"
@@ -870,6 +934,17 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
                   value={newUser.email}
                   onChange={(e) =>
                     setNewUser({ ...newUser, email: e.target.value })
+                  }
+                  className="bg-slate-950 border border-slate-700 rounded-md px-2.5 py-1.5 text-xs text-slate-100"
+                  required
+                />
+                <input
+                  type="password"
+                  placeholder="Contraseña (mín. 8)"
+                  minLength={8}
+                  value={newUser.password}
+                  onChange={(e) =>
+                    setNewUser({ ...newUser, password: e.target.value })
                   }
                   className="bg-slate-950 border border-slate-700 rounded-md px-2.5 py-1.5 text-xs text-slate-100"
                   required
@@ -1109,6 +1184,32 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
                         })}
                       </div>
                     </div>
+                    {/* Restablecer contraseña del usuario cliente */}
+                    <form
+                      onSubmit={(e) => handleSubmitClientReset(e, selectedUser.id)}
+                      className="pt-3 border-t border-slate-800/80 flex flex-wrap items-center gap-2"
+                    >
+                      <KeyRound className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                      <input
+                        type="password"
+                        minLength={8}
+                        placeholder="Asignar nueva contraseña (mín. 8 caracteres)"
+                        value={clientResetPwd}
+                        onChange={(e) => setClientResetPwd(e.target.value)}
+                        className="flex-1 min-w-[200px] bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
+                      />
+                      <button
+                        type="submit"
+                        className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-100 font-medium border border-slate-700"
+                      >
+                        Actualizar clave
+                      </button>
+                      {clientResetMsg && (
+                        <span className="text-[11px] text-emerald-400 w-full">
+                          {clientResetMsg}
+                        </span>
+                      )}
+                    </form>
                   </>
                 ) : (
                   <p className="text-xs text-slate-400">
@@ -1331,6 +1432,57 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
           </div>
         )}
       </main>
+
+      {/* Modal cambiar contraseña propia del Admin */}
+      {showOwnPwdModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <form
+            onSubmit={handleSubmitOwnPassword}
+            className="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-slate-100">
+                Cambiar mi contraseña
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowOwnPwdModal(false)}
+                className="text-xs text-slate-400 hover:text-slate-200"
+              >
+                Cerrar
+              </button>
+            </div>
+            <div className="space-y-3">
+              <input
+                type="password"
+                placeholder="Contraseña actual"
+                value={ownCurrentPwd}
+                onChange={(e) => setOwnCurrentPwd(e.target.value)}
+                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100"
+                required
+              />
+              <input
+                type="password"
+                minLength={8}
+                placeholder="Nueva contraseña (mín. 8 caracteres)"
+                value={ownNewPwd}
+                onChange={(e) => setOwnNewPwd(e.target.value)}
+                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100"
+                required
+              />
+            </div>
+            {ownPwdMsg && (
+              <p className="text-xs text-indigo-300">{ownPwdMsg}</p>
+            )}
+            <button
+              type="submit"
+              className="w-full bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg py-2 text-xs font-semibold"
+            >
+              Guardar nueva contraseña
+            </button>
+          </form>
+        </div>
+      )}
     </div>
   );
 };
