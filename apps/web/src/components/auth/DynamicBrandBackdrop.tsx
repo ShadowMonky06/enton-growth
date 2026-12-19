@@ -175,35 +175,44 @@ export const DynamicBrandBackdrop: React.FC<DynamicBrandBackdropProps> = ({
 
 interface CompanyBrandEmblemProps {
   brand: ActiveLoginBrand;
-  size?: 'sm' | 'lg';
+  size?: 'sm' | 'lg' | 'xl';
+  shimmer?: boolean;
 }
 
 /**
- * Emblema animado de la empresa: muestra `logo_url` si la empresa subió su logo,
- * el isotipo oficial de EntonGrowth por defecto, o un emblema de marca con sus colores.
+ * Emblema animado de la empresa:
+ * - Si hay `logo_url` (PNG/SVG/JPG), usa marco glass + drop-shadow alrededor de la silueta del logo.
+ * - Si es EntonGrowth por defecto, renderiza el isotipo vectorial oficial.
+ * - Si no hay imagen, renderiza iniciales sobre degradado de marca.
  */
 export const CompanyBrandEmblem: React.FC<CompanyBrandEmblemProps> = ({
   brand,
   size = 'lg',
+  shimmer = false,
 }) => {
-  const dim = size === 'lg' ? 'h-16 w-16 rounded-2xl' : 'h-10 w-10 rounded-xl';
+  const dim =
+    size === 'xl'
+      ? 'h-24 w-24 rounded-3xl'
+      : size === 'lg'
+        ? 'h-16 w-16 rounded-2xl'
+        : 'h-10 w-10 rounded-xl';
 
   return (
     <div className="relative inline-flex items-center justify-center">
       {/* Halo dinámico sincronizado con la marca */}
       <div
-        className="absolute -inset-2 rounded-3xl blur-xl opacity-45 transition-all duration-700"
+        className="absolute -inset-2.5 rounded-3xl blur-xl opacity-45 transition-all duration-700"
         style={{
           background: `linear-gradient(135deg, ${brand.brand_primary}, ${brand.brand_secondary})`,
         }}
       />
 
       <div
-        className={`animate-eg-logo relative ${dim} overflow-hidden flex items-center justify-center shadow-lg border transition-all duration-500`}
+        className={`animate-eg-logo relative ${dim} overflow-hidden flex items-center justify-center shadow-lg border transition-all duration-500 backdrop-blur-md`}
         style={{
           borderColor: `${brand.brand_primary}66`,
           background: brand.logo_url
-            ? '#0f172a'
+            ? `linear-gradient(145deg, ${brand.brand_primary}18, ${brand.brand_secondary}18)`
             : `linear-gradient(135deg, ${brand.brand_primary}, ${brand.brand_secondary})`,
         }}
       >
@@ -211,7 +220,10 @@ export const CompanyBrandEmblem: React.FC<CompanyBrandEmblemProps> = ({
           <img
             src={brand.logo_url}
             alt={`Logo de ${brand.name}`}
-            className="h-full w-full object-contain p-1.5 bg-white/95"
+            className="h-full w-full object-contain p-2"
+            style={{
+              filter: `drop-shadow(0 0 12px ${brand.brand_primary}85)`,
+            }}
           />
         ) : brand.isDefaultEnton ? (
           <svg
@@ -248,11 +260,22 @@ export const CompanyBrandEmblem: React.FC<CompanyBrandEmblemProps> = ({
         ) : (
           <span
             className={`font-bold text-white tracking-tight ${
-              size === 'lg' ? 'text-xl' : 'text-xs'
+              size === 'xl' ? 'text-3xl' : size === 'lg' ? 'text-xl' : 'text-xs'
             }`}
           >
             {brand.initials}
           </span>
+        )}
+
+        {/* Destello diagonal metálico opcional (usado en Splash diagonal-beams) */}
+        {shimmer && (
+          <div
+            className="animate-eg-shimmer pointer-events-none absolute inset-y-0 w-1/2"
+            style={{
+              background:
+                'linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent)',
+            }}
+          />
         )}
       </div>
     </div>

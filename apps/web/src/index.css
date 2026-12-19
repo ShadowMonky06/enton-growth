@@ -274,6 +274,61 @@ html.light .bg-slate-900\/90 {
   animation: eg-logo-breathe 4.2s ease-in-out infinite;
 }
 
+/* Animaciones específicas del Splash Screen de carga al iniciar sesión */
+@keyframes eg-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes eg-shimmer-diagonal {
+  0% {
+    transform: translateX(-140%) skewX(-24deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-24deg);
+  }
+}
+
+@keyframes eg-splash-progress {
+  0% {
+    width: 6%;
+  }
+  55% {
+    width: 74%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+@keyframes eg-splash-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-eg-spin-slow {
+  animation: eg-spin-slow 5.5s linear infinite;
+}
+.animate-eg-shimmer {
+  animation: eg-shimmer-diagonal 1.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.animate-eg-splash-bar {
+  animation: eg-splash-progress 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.animate-eg-splash-pop {
+  animation: eg-splash-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-eg-aurora-a,
   .animate-eg-aurora-b,
@@ -281,7 +336,9 @@ html.light .bg-slate-900\/90 {
   .animate-eg-orb-a,
   .animate-eg-orb-b,
   .animate-eg-beam,
-  .animate-eg-logo {
+  .animate-eg-logo,
+  .animate-eg-spin-slow,
+  .animate-eg-shimmer {
     animation: none;
   }
 }

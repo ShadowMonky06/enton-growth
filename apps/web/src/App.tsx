@@ -1,6 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { X } from 'lucide-react';
+import { BrandSplashLoader } from './components/auth/BrandSplashLoader';
+import {
+  ActiveLoginBrand,
+  DEFAULT_ENTON_BRAND,
+} from './components/auth/DynamicBrandBackdrop';
 import { LoginScreen } from './components/auth/LoginScreen';
 import { Sidebar } from './components/layout/Sidebar';
 import { TopFilterBar } from './components/layout/TopFilterBar';
@@ -74,6 +79,40 @@ export const App: React.FC = () => {
   const [filters, setFilters] = useState<GlobalFilters>(DEFAULT_FILTERS);
   const [apiMode, setApiMode] = useState<'live' | 'demo'>('demo');
   const [apiNotice, setApiNotice] = useState<string | null>(null);
+  const [splashState, setSplashState] = useState<{
+    brand: ActiveLoginBrand;
+    subtitle?: string;
+    fadingOut: boolean;
+  } | null>(null);
+
+  const triggerBrandSplash = (brand: ActiveLoginBrand, subtitle?: string) => {
+    setSplashState({ brand, subtitle, fadingOut: false });
+    window.setTimeout(() => {
+      setSplashState((prev) => (prev ? { ...prev, fadingOut: true } : null));
+    }, 1050);
+    window.setTimeout(() => {
+      setSplashState(null);
+    }, 1380);
+  };
+
+  const resolveBrandForUser = (user: AppUser): ActiveLoginBrand => {
+    if (user.role === 'AGENCY_ADMIN' || !user.tenant_id) {
+      return DEFAULT_ENTON_BRAND;
+    }
+    const t = tenants.find((item) => item.id === user.tenant_id);
+    if (!t) return DEFAULT_ENTON_BRAND;
+    return {
+      isDefaultEnton: false,
+      name: t.name,
+      initials: t.initials,
+      industry: t.industry,
+      logo_url: t.logo_url,
+      brand_primary: t.brand_primary,
+      brand_secondary: t.brand_secondary,
+      login_motion: t.login_motion,
+      tagline: t.tagline,
+    };
+  };
   const [tenants, setTenants] = useState<Tenant[]>(INITIAL_TENANTS);
   const [activeTenantId, setActiveTenantId] = useState<string>(INITIAL_TENANTS[0].id);
   const [integrations, setIntegrations] = useState<TenantIntegration[]>(
@@ -240,6 +279,12 @@ export const App: React.FC = () => {
       );
       setCurrentUserId(apiUser.id);
       setApiMode('live');
+      triggerBrandSplash(
+        resolveBrandForUser(apiUser),
+        apiUser.role === 'AGENCY_ADMIN'
+          ? 'Cargando Vista de Agencia · EntonGrowth...'
+          : undefined
+      );
 
       if (apiUser.role === 'AGENCY_ADMIN') {
         setViewMode('agency');
@@ -289,6 +334,12 @@ export const App: React.FC = () => {
 
       setApiMode('demo');
       setCurrentUserId(localUser.id);
+      triggerBrandSplash(
+        resolveBrandForUser(localUser),
+        localUser.role === 'AGENCY_ADMIN'
+          ? 'Cargando Vista de Agencia · EntonGrowth...'
+          : undefined
+      );
       if (localUser.role === 'AGENCY_ADMIN') {
         setViewMode('agency');
       } else {
@@ -1201,6 +1252,9 @@ export const App: React.FC = () => {
           onToggleTenantModule={handleToggleTenantModule}
           onToggleTenantIntegration={handleToggleTenantIntegration}
           onUpdateTenantBrand={handleUpdateTenantBrand}
+          onPreviewBrandSplash={(brand) =>
+            triggerBrandSplash(brand, `Vista previa de inicio · ${brand.name}`)
+          }
           onToggleUserActive={handleToggleUserActive}
           onUpdateUser={handleUpdateUser}
           onToggleUserModule={handleToggleUserModule}
@@ -1211,6 +1265,14 @@ export const App: React.FC = () => {
           onUpdateRequestStatus={handleUpdateRequestStatus}
           onCreateRequest={handleCreateRequest}
         />
+
+        {splashState && (
+          <BrandSplashLoader
+            brand={splashState.brand}
+            subtitle={splashState.subtitle}
+            fadingOut={splashState.fadingOut}
+          />
+        )}
 
         {showLogDrawer && (
           <div className="fixed inset-y-0 right-0 w-96 max-w-full bg-slate-950 border-l border-slate-800 shadow-2xl z-50 flex flex-col">
@@ -1383,6 +1445,15 @@ export const App: React.FC = () => {
           )}
         </main>
       </div>
+
+      {/* Splash Screen de carga personalizado al iniciar sesión */}
+      {splashState && (
+        <BrandSplashLoader
+          brand={splashState.brand}
+          subtitle={splashState.subtitle}
+          fadingOut={splashState.fadingOut}
+        />
+      )}
 
       {/* Drawer lateral de logs estructurados */}
       {showLogDrawer && (

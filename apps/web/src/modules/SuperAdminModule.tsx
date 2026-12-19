@@ -29,12 +29,14 @@ import {
   Users,
 } from 'lucide-react';
 import {
+  ActiveLoginBrand,
   CompanyBrandEmblem,
   LOGIN_MOTION_LABELS,
 } from '../components/auth/DynamicBrandBackdrop';
 import { EntonLogo } from '../components/common/EntonLogo';
 import { KpiCard } from '../components/common/KpiCard';
 import { StatusBadge } from '../components/common/StatusBadge';
+import { extractDominantColorsFromDataUrl } from '../lib/colorExtractor';
 import { formatCurrency, formatNumber } from '../lib/formatters';
 import {
   ALL_CLIENT_MODULES,
@@ -89,6 +91,7 @@ interface SuperAdminModuleProps {
     tenantId: string,
     patch: Partial<TenantBrandConfig>
   ) => void;
+  onPreviewBrandSplash: (brand: ActiveLoginBrand) => void;
   onToggleUserActive: (userId: string) => void;
   onUpdateUser: (
     userId: string,
@@ -167,6 +170,7 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
   onToggleTenantModule,
   onToggleTenantIntegration,
   onUpdateTenantBrand,
+  onPreviewBrandSplash,
   onToggleUserActive,
   onUpdateUser,
   onToggleUserModule,
@@ -221,6 +225,7 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
   const [clientResetPwd, setClientResetPwd] = useState('');
   const [clientResetMsg, setClientResetMsg] = useState<string | null>(null);
   const [copiedLoginLinkId, setCopiedLoginLinkId] = useState<string | null>(null);
+  const [autoColorNoticeId, setAutoColorNoticeId] = useState<string | null>(null);
 
   const handleCopyTenantLoginUrl = (tenant: Tenant) => {
     const origin =
@@ -242,9 +247,21 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       if (typeof reader.result === 'string') {
-        onUpdateTenantBrand(tenantId, { logo_url: reader.result });
+        const dataUrl = reader.result;
+        const extracted = await extractDominantColorsFromDataUrl(dataUrl);
+        if (extracted) {
+          onUpdateTenantBrand(tenantId, {
+            logo_url: dataUrl,
+            brand_primary: extracted.primary,
+            brand_secondary: extracted.secondary,
+          });
+          setAutoColorNoticeId(tenantId);
+          setTimeout(() => setAutoColorNoticeId(null), 3000);
+        } else {
+          onUpdateTenantBrand(tenantId, { logo_url: dataUrl });
+        }
       }
     };
     reader.readAsDataURL(file);
@@ -951,17 +968,45 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
                                     <p className="text-xs font-semibold text-slate-100">
                                       Logo y Dinamismo de Pantalla de Inicio
                                     </p>
+                                    {autoColorNoticeId === tenant.id && (
+                                      <StatusBadge
+                                        label="Colores detectados del logo"
+                                        variant="emerald"
+                                      />
+                                    )}
                                   </div>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleCopyTenantLoginUrl(tenant)}
-                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-indigo-500/15 border border-indigo-500/35 text-indigo-300 text-[11px] font-medium hover:bg-indigo-500/25"
-                                  >
-                                    <Copy className="h-3 w-3" />
-                                    {copiedLoginLinkId === tenant.id
-                                      ? 'Enlace copiado'
-                                      : `Copiar enlace (?empresa=${tenant.slug})`}
-                                  </button>
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        onPreviewBrandSplash({
+                                          isDefaultEnton: false,
+                                          name: tenant.name,
+                                          initials: tenant.initials,
+                                          industry: tenant.industry,
+                                          logo_url: tenant.logo_url,
+                                          brand_primary: tenant.brand_primary,
+                                          brand_secondary: tenant.brand_secondary,
+                                          login_motion: tenant.login_motion,
+                                          tagline: tenant.tagline,
+                                        })
+                                      }
+                                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-medium hover:bg-emerald-500/25"
+                                    >
+                                      <Sparkles className="h-3 w-3" />
+                                      Probar carga
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleCopyTenantLoginUrl(tenant)}
+                                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-indigo-500/15 border border-indigo-500/35 text-indigo-300 text-[11px] font-medium hover:bg-indigo-500/25"
+                                    >
+                                      <Copy className="h-3 w-3" />
+                                      {copiedLoginLinkId === tenant.id
+                                        ? 'Enlace copiado'
+                                        : `Copiar enlace (?empresa=${tenant.slug})`}
+                                    </button>
+                                  </div>
                                 </div>
 
                                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
