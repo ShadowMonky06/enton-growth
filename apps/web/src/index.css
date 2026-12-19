@@ -1,0 +1,189 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --slate-50: 248 250 252;
+  --slate-100: 241 245 249;
+  --slate-200: 226 232 240;
+  --slate-300: 203 213 225;
+  --slate-400: 148 163 184;
+  --slate-500: 100 116 139;
+  --slate-600: 71 85 105;
+  --slate-700: 51 65 85;
+  --slate-800: 30 41 59;
+  --slate-900: 15 23 42;
+  --slate-950: 2 6 23;
+
+  --chart-grid: #1e293b;
+  --chart-axis: #94a3b8;
+  --chart-tooltip-bg: #0f172a;
+  --chart-tooltip-border: #334155;
+  --chart-tooltip-text: #f1f5f9;
+  --chart-primary: #818cf8;
+  --chart-secondary: #34d399;
+  --chart-neutral: #64748b;
+  --chart-danger: #fb7185;
+
+  --scrollbar-track: #0f172a;
+  --scrollbar-thumb: #334155;
+  --scrollbar-thumb-hover: #475569;
+}
+
+html.light {
+  color-scheme: light;
+  --slate-50: 15 23 42;
+  --slate-100: 15 23 42;
+  --slate-200: 30 41 59;
+  --slate-300: 51 65 85;
+  --slate-400: 71 85 105;
+  --slate-500: 100 116 139;
+  --slate-600: 148 163 184;
+  --slate-700: 203 213 225;
+  --slate-800: 226 232 240;
+  --slate-900: 255 255 255;
+  --slate-950: 248 250 252;
+
+  --chart-grid: #e2e8f0;
+  --chart-axis: #475569;
+  --chart-tooltip-bg: #ffffff;
+  --chart-tooltip-border: #cbd5e1;
+  --chart-tooltip-text: #0f172a;
+  --chart-primary: #4f46e5;
+  --chart-secondary: #059669;
+  --chart-neutral: #94a3b8;
+  --chart-danger: #e11d48;
+
+  --scrollbar-track: #f1f5f9;
+  --scrollbar-thumb: #cbd5e1;
+  --scrollbar-thumb-hover: #94a3b8;
+}
+
+/* Paleta completa de encabezados de anuncios (Módulo 3) */
+.creative-grad-emerald {
+  background: linear-gradient(135deg, rgba(5, 150, 105, 0.35), rgba(19, 78, 74, 0.6));
+}
+.creative-grad-amber {
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.35), rgba(124, 45, 18, 0.6));
+}
+.creative-grad-blue {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(49, 46, 129, 0.6));
+}
+.creative-grad-fuchsia {
+  background: linear-gradient(135deg, rgba(192, 38, 211, 0.35), rgba(88, 28, 135, 0.6));
+}
+.creative-grad-rose {
+  background: linear-gradient(135deg, rgba(225, 29, 72, 0.35), rgba(127, 29, 29, 0.6));
+}
+.creative-grad-cyan {
+  background: linear-gradient(135deg, rgba(8, 145, 178, 0.35), rgba(12, 74, 110, 0.6));
+}
+
+html.light .creative-grad-emerald {
+  background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+}
+html.light .creative-grad-amber {
+  background: linear-gradient(135deg, #fffbeb, #fef3c7);
+}
+html.light .creative-grad-blue {
+  background: linear-gradient(135deg, #eff6ff, #e0e7ff);
+}
+html.light .creative-grad-fuchsia {
+  background: linear-gradient(135deg, #fdf4ff, #f3e8ff);
+}
+html.light .creative-grad-rose {
+  background: linear-gradient(135deg, #fff1f2, #ffe4e6);
+}
+html.light .creative-grad-cyan {
+  background: linear-gradient(135deg, #ecfeff, #e0f2fe);
+}
+
+/* Ajustes completos de paleta semántica y sombras en modo claro */
+html.light .text-emerald-300,
+html.light .text-emerald-400 {
+  color: #047857;
+}
+html.light .bg-emerald-500\/15 {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+
+html.light .text-indigo-200,
+html.light .text-indigo-300,
+html.light .text-indigo-400 {
+  color: #4338ca;
+}
+html.light .bg-indigo-500\/10,
+html.light .bg-indigo-500\/15,
+html.light .bg-indigo-500\/20 {
+  background-color: rgba(79, 70, 229, 0.11);
+}
+
+html.light .text-amber-300,
+html.light .text-amber-400 {
+  color: #b45309;
+}
+html.light .bg-amber-500\/15 {
+  background-color: rgba(245, 158, 11, 0.16);
+}
+
+html.light .text-rose-300,
+html.light .text-rose-400 {
+  color: #be123c;
+}
+html.light .bg-rose-500\/10,
+html.light .bg-rose-500\/15,
+html.light .bg-rose-500\/20 {
+  background-color: rgba(225, 29, 72, 0.11);
+}
+
+html.light .text-sky-300 {
+  color: #0369a1;
+}
+html.light .bg-sky-500\/15 {
+  background-color: rgba(14, 165, 233, 0.14);
+}
+
+html.light .bg-slate-900\/85,
+html.light .bg-slate-900\/90 {
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+/* Transición circular suave desde el botón con View Transitions API */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+@layer base {
+  body {
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
