@@ -22,7 +22,7 @@ export const EntonLogo: React.FC<EntonLogoProps> = ({
   size = 'md',
 }) => {
   return (
-    <div className="flex items-center gap-3 select-none">
+    <div className="flex items-center gap-2.5 sm:gap-3 select-none min-w-0">
       <div
         className={`${SIZE_CLASSES[size]} shrink-0 rounded-[24%] shadow-sm overflow-hidden`}
       >

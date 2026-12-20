@@ -63,10 +63,10 @@ export const CreativesModule: React.FC<CreativesModuleProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-100">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-xl font-semibold text-slate-100">
             Anuncios, Videos y Notas del Equipo
           </h1>
           <p className="text-xs text-slate-400 mt-1">
@@ -74,10 +74,10 @@ export const CreativesModule: React.FC<CreativesModuleProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 lg:pb-0 lg:flex-wrap max-w-full">
           <button
             onClick={() => setSelectedTagFilter('ALL')}
-            className={`px-2.5 py-1 rounded-lg text-xs font-medium border ${
+            className={`px-3 py-1.5 sm:py-1 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 ${
               selectedTagFilter === 'ALL'
                 ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
                 : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
@@ -91,7 +91,7 @@ export const CreativesModule: React.FC<CreativesModuleProps> = ({
               <button
                 key={tag}
                 onClick={() => setSelectedTagFilter(tag)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium border ${
+                className={`px-3 py-1.5 sm:py-1 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 ${
                   selectedTagFilter === tag
                     ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
                     : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
@@ -105,11 +105,11 @@ export const CreativesModule: React.FC<CreativesModuleProps> = ({
       </div>
 
       {filteredAds.length === 0 ? (
-        <div className="rounded-xl bg-slate-900/70 border border-slate-800 p-10 text-center text-sm text-slate-400">
+        <div className="rounded-xl bg-slate-900/70 border border-slate-800 p-8 sm:p-10 text-center text-sm text-slate-400">
           No hay anuncios que coincidan con los filtros actuales.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
           {filteredAds.map((ad) => {
             const product = products.find((p) => p.id === ad.product_id);
             const ctr = ad.impressions > 0 ? (ad.clicks / ad.impressions) * 100 : 0;
@@ -156,8 +156,8 @@ export const CreativesModule: React.FC<CreativesModuleProps> = ({
                 </div>
 
                 {/* Métricas */}
-                <div className="p-4 space-y-4 flex-1 flex flex-col justify-between">
-                  <div className="grid grid-cols-3 gap-2.5 text-center">
+                <div className="p-3.5 sm:p-4 space-y-3.5 sm:space-y-4 flex-1 flex flex-col justify-between">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center">
                     <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-2">
                       <p className="text-[10px] text-slate-400">Atención (3s)</p>
                       <p className="text-xs font-semibold text-slate-100 mt-0.5">
@@ -213,7 +213,7 @@ export const CreativesModule: React.FC<CreativesModuleProps> = ({
                       onChange={(e) =>
                         onUpdateAdTag(ad.id, e.target.value as CreativeTag)
                       }
-                      className="bg-slate-950 border border-slate-700 rounded-md px-2 py-1 text-xs text-slate-200"
+                      className="bg-slate-950 border border-slate-700 rounded-md px-2.5 py-1.5 text-xs text-slate-200"
                     >
                       {ALL_TAGS.map((t) => (
                         <option key={t} value={t}>

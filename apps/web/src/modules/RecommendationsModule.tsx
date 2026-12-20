@@ -59,10 +59,10 @@ export const RecommendationsModule: React.FC<RecommendationsModuleProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-100">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-xl font-semibold text-slate-100">
             Acciones Sugeridas (Plan de Mejora Priorizado)
           </h1>
           <p className="text-xs text-slate-400 mt-1">
@@ -70,12 +70,12 @@ export const RecommendationsModule: React.FC<RecommendationsModuleProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 lg:pb-0 max-w-full">
           {(['ALL', 'pending', 'applied', 'dismissed'] as const).map((st) => (
             <button
               key={st}
               onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium border ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 ${
                 statusFilter === st
                   ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
                   : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
@@ -95,7 +95,7 @@ export const RecommendationsModule: React.FC<RecommendationsModuleProps> = ({
       </div>
 
       {/* Feed priorizado */}
-      <div className="space-y-4">
+      <div className="space-y-3 sm:space-y-4">
         {sorted.map((rec) => {
           const activeBlockers = rec.blockers.filter((b) =>
             pendingRuleCodes.has(b as RecommendationItem['rule_code'])
@@ -106,14 +106,14 @@ export const RecommendationsModule: React.FC<RecommendationsModuleProps> = ({
           return (
             <div
               key={rec.id}
-              className={`rounded-xl bg-slate-900/85 border p-5 transition-colors ${
+              className={`rounded-xl bg-slate-900/85 border p-4 sm:p-5 transition-colors ${
                 rec.priority_tier === 1 && rec.status === 'pending'
                   ? 'border-rose-500/40'
                   : 'border-slate-800/80'
               }`}
             >
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="space-y-2 max-w-3xl">
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                <div className="space-y-2 max-w-3xl min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge
                       label={`Prioridad ${rec.priority_tier} · ${TIER_FRIENDLY_LABEL[rec.priority_tier]}`}
@@ -158,7 +158,7 @@ export const RecommendationsModule: React.FC<RecommendationsModuleProps> = ({
                   </div>
 
                   {/* Controles de seguridad */}
-                  <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-slate-400">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-[11px] text-slate-400">
                     <span>
                       Datos revisados:{' '}
                       <strong className={sampleOk ? 'text-emerald-400' : 'text-amber-400'}>
@@ -191,36 +191,36 @@ export const RecommendationsModule: React.FC<RecommendationsModuleProps> = ({
                   )}
                 </div>
 
-                {/* Acciones rápidas */}
-                <div className="flex flex-wrap sm:flex-col items-stretch gap-2 shrink-0 min-w-[148px]">
+                {/* Acciones rápidas: lado a lado táctil en móvil, columna en tablet/desktop */}
+                <div className="grid grid-cols-2 sm:flex sm:flex-col items-stretch gap-2 shrink-0 w-full sm:w-auto sm:min-w-[152px]">
                   {rec.status === 'pending' ? (
                     <>
                       <button
                         disabled={isBlocked}
                         onClick={() => onChangeStatus(rec.id, 'applied')}
-                        className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                        className={`inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-lg text-xs font-medium transition-colors ${
                           isBlocked
                             ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
                             : 'bg-emerald-600 hover:bg-emerald-500 text-white'
                         }`}
                       >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                         Aplicar acción
                       </button>
                       <button
                         onClick={() => onChangeStatus(rec.id, 'dismissed')}
-                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700"
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700"
                       >
-                        <XCircle className="h-3.5 w-3.5" />
+                        <XCircle className="h-3.5 w-3.5 shrink-0" />
                         Descartar
                       </button>
                     </>
                   ) : (
                     <button
                       onClick={() => onChangeStatus(rec.id, 'pending')}
-                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+                      className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
                     >
-                      <RotateCcw className="h-3.5 w-3.5" />
+                      <RotateCcw className="h-3.5 w-3.5 shrink-0" />
                       Reabrir
                     </button>
                   )}

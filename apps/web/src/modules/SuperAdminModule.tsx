@@ -411,41 +411,311 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
     setShowNewReqForm(false);
   };
 
+  // Panel reutilizable de Marca, Logo, Módulos e Integraciones (para tarjetas móvil/tablet y tabla escritorio)
+  const renderTenantConfigPanel = (tenant: Tenant, assignedUsersCount: number) => (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-semibold text-slate-100">
+          Módulos e Integraciones Habilitados para {tenant.name}
+        </p>
+        <span className="text-[11px] text-slate-400">
+          Se sincroniza automáticamente como vista predeterminada de sus{' '}
+          <strong>{assignedUsersCount}</strong> usuarios asignados.
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <p className="text-[11px] font-medium text-slate-400">
+            Módulos Generales de la Empresa:
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {ALL_CLIENT_MODULES.map((mod) => {
+              const on = tenant.enabled_modules.includes(mod.id);
+              return (
+                <button
+                  key={mod.id}
+                  type="button"
+                  onClick={() => onToggleTenantModule(tenant.id, mod.id)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs border transition-colors ${
+                    on
+                      ? 'bg-emerald-500/15 border-emerald-500/40 text-slate-100'
+                      : 'bg-slate-900 border-slate-800 text-slate-500'
+                  }`}
+                >
+                  {on ? (
+                    <Eye className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                  ) : (
+                    <EyeOff className="h-3.5 w-3.5 text-slate-500 shrink-0" />
+                  )}
+                  {mod.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <p className="text-[11px] font-medium text-slate-400">
+            Integraciones Permitidas para la Empresa:
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {ALL_INTEGRATION_PROVIDERS.map((prov) => {
+              const on = tenant.enabled_integrations.includes(prov.provider);
+              return (
+                <button
+                  key={prov.provider}
+                  type="button"
+                  onClick={() =>
+                    onToggleTenantIntegration(tenant.id, prov.provider)
+                  }
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs border transition-colors ${
+                    on
+                      ? 'bg-indigo-500/15 border-indigo-500/40 text-slate-100'
+                      : 'bg-slate-900 border-slate-800 text-slate-500'
+                  }`}
+                >
+                  {on ? (
+                    <Eye className="h-3.5 w-3.5 text-indigo-400 shrink-0" />
+                  ) : (
+                    <EyeOff className="h-3.5 w-3.5 text-slate-500 shrink-0" />
+                  )}
+                  {prov.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Identidad visual, logo y dinamismo de inicio */}
+      <div className="pt-4 border-t border-slate-800/80 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Palette className="h-4 w-4 text-indigo-400 shrink-0" />
+            <p className="text-xs font-semibold text-slate-100">
+              Logo y Dinamismo de Pantalla de Inicio
+            </p>
+            {autoColorNotice?.tenantId === tenant.id && (
+              <StatusBadge label={autoColorNotice.text} variant="emerald" />
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                onPreviewBrandSplash({
+                  isDefaultEnton: false,
+                  name: tenant.name,
+                  initials: tenant.initials,
+                  industry: tenant.industry,
+                  logo_url: tenant.logo_url,
+                  brand_primary: tenant.brand_primary,
+                  brand_secondary: tenant.brand_secondary,
+                  login_motion: tenant.login_motion,
+                  tagline: tenant.tagline,
+                })
+              }
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:py-1 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-medium hover:bg-emerald-500/25"
+            >
+              <Sparkles className="h-3 w-3 shrink-0" />
+              Probar carga
+            </button>
+            <button
+              type="button"
+              onClick={() => handleCopyTenantLoginUrl(tenant)}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:py-1 rounded-md bg-indigo-500/15 border border-indigo-500/35 text-indigo-300 text-[11px] font-medium hover:bg-indigo-500/25"
+            >
+              <Copy className="h-3 w-3 shrink-0" />
+              {copiedLoginLinkId === tenant.id
+                ? 'Enlace copiado'
+                : `Copiar enlace (?empresa=${tenant.slug})`}
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          {/* Vista previa del emblema */}
+          <div className="lg:col-span-3 flex items-center gap-3 rounded-xl bg-slate-900/90 border border-slate-800 p-3">
+            <CompanyBrandEmblem
+              size="sm"
+              brand={{
+                isDefaultEnton: false,
+                name: tenant.name,
+                initials: tenant.initials,
+                industry: tenant.industry,
+                logo_url: tenant.logo_url,
+                brand_primary: tenant.brand_primary,
+                brand_secondary: tenant.brand_secondary,
+                login_motion: tenant.login_motion,
+                tagline: tenant.tagline,
+              }}
+            />
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-slate-100 truncate">
+                {tenant.name}
+              </p>
+              <p className="text-[10px] text-slate-400 flex items-center gap-1">
+                <Sparkles className="h-3 w-3 text-indigo-400 shrink-0" />
+                <span className="truncate">
+                  {LOGIN_MOTION_LABELS[tenant.login_motion].name}
+                </span>
+              </p>
+            </div>
+          </div>
+
+          {/* Controles de logo, colores, dominio y dinamismo */}
+          <div className="lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <label className="space-y-1">
+              <span className="text-[11px] text-slate-400">
+                Dinamismo de inicio
+              </span>
+              <select
+                value={tenant.login_motion}
+                onChange={(e) =>
+                  onUpdateTenantBrand(tenant.id, {
+                    login_motion: e.target.value as LoginMotionStyle,
+                  })
+                }
+                className="w-full bg-slate-900 border border-slate-700 rounded-md px-2 py-2 sm:py-1.5 text-xs text-slate-100"
+              >
+                {(
+                  Object.keys(LOGIN_MOTION_LABELS) as LoginMotionStyle[]
+                ).map((m) => (
+                  <option key={m} value={m}>
+                    {LOGIN_MOTION_LABELS[m].name}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <div className="space-y-1">
+              <span className="text-[11px] text-slate-400 block">
+                Colores de marca
+              </span>
+              <div className="flex items-center gap-2">
+                <input
+                  type="color"
+                  value={tenant.brand_primary}
+                  onChange={(e) =>
+                    onUpdateTenantBrand(tenant.id, {
+                      brand_primary: e.target.value,
+                    })
+                  }
+                  title="Color primario"
+                  className="h-9 sm:h-8 w-11 sm:w-10 rounded bg-transparent cursor-pointer border border-slate-700"
+                />
+                <input
+                  type="color"
+                  value={tenant.brand_secondary}
+                  onChange={(e) =>
+                    onUpdateTenantBrand(tenant.id, {
+                      brand_secondary: e.target.value,
+                    })
+                  }
+                  title="Color secundario"
+                  className="h-9 sm:h-8 w-11 sm:w-10 rounded bg-transparent cursor-pointer border border-slate-700"
+                />
+              </div>
+            </div>
+
+            <label className="space-y-1">
+              <span className="text-[11px] text-slate-400">
+                Dominio de correo
+              </span>
+              <input
+                type="text"
+                placeholder="ej. empresa.com"
+                value={tenant.email_domain ?? ''}
+                onChange={(e) =>
+                  onUpdateTenantBrand(tenant.id, {
+                    email_domain: e.target.value.trim() || null,
+                  })
+                }
+                className="w-full bg-slate-900 border border-slate-700 rounded-md px-2.5 py-2 sm:py-1.5 text-xs text-slate-100"
+              />
+            </label>
+
+            <div className="space-y-1">
+              <span className="text-[11px] text-slate-400 block">
+                Logo de la empresa
+              </span>
+              <label className="inline-flex items-center justify-center gap-1.5 w-full px-2.5 py-2 sm:py-1.5 rounded-md bg-slate-900 border border-slate-700 hover:border-indigo-500/50 text-xs text-slate-200 cursor-pointer">
+                <ImagePlus className="h-3.5 w-3.5 text-indigo-400 shrink-0" />
+                {tenant.logo_url ? 'Cambiar logo' : 'Subir logo'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => handleLogoFileUpload(tenant.id, e)}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
+            <label className="sm:col-span-2 lg:col-span-4 space-y-1">
+              <span className="text-[11px] text-slate-400">
+                Frase de bienvenida en el inicio
+              </span>
+              <input
+                type="text"
+                value={tenant.tagline}
+                onChange={(e) =>
+                  onUpdateTenantBrand(tenant.id, {
+                    tagline: e.target.value,
+                  })
+                }
+                className="w-full bg-slate-900 border border-slate-700 rounded-md px-2.5 py-2 sm:py-1.5 text-xs text-slate-100"
+              />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      {/* Barra superior independiente de la Vista de Agencia */}
-      <header className="sticky top-0 z-20 h-16 px-6 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur flex items-center justify-between gap-4">
+      {/* Barra superior independiente de la Vista de Agencia (mobile-first) */}
+      <header className="sticky top-0 z-20 h-14 sm:h-16 px-3 sm:px-6 border-b border-slate-800/80 bg-slate-950/95 backdrop-blur-md flex items-center justify-between gap-2 sm:gap-4">
         <EntonLogo
-          badge={<StatusBadge label="Vista de Agencia" variant="indigo" />}
-          subtitle={`${currentUser.name} · Control global de empresas, usuarios y permisos`}
+          size="sm"
+          badge={<StatusBadge label="Agencia" variant="indigo" />}
+          subtitle={`${currentUser.name} · Control global`}
         />
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={onToggleLogDrawer}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-indigo-300 bg-indigo-500/10 border border-indigo-500/30 hover:bg-indigo-500/20"
+            aria-label={`Actividad (${logCount})`}
+            title="Registro de actividad"
+            className="h-9 sm:h-8 flex items-center gap-1.5 px-2 sm:px-2.5 rounded-lg text-xs text-indigo-300 bg-indigo-500/10 border border-indigo-500/30 hover:bg-indigo-500/20"
           >
-            <Terminal className="h-3.5 w-3.5" />
-            Actividad ({logCount})
+            <Terminal className="h-3.5 w-3.5 shrink-0" />
+            <span className="hidden md:inline">Actividad</span>
+            <span className="text-[11px] font-medium">({logCount})</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowOwnPwdModal((v) => !v)}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-300 bg-slate-900 border border-slate-800 hover:border-indigo-500/40"
+            aria-label="Cambiar mi contraseña"
+            title="Cambiar mi contraseña"
+            className="h-9 sm:h-8 flex items-center gap-1.5 px-2.5 rounded-lg text-xs text-slate-300 bg-slate-900 border border-slate-800 hover:border-indigo-500/40"
           >
-            <KeyRound className="h-3.5 w-3.5" />
-            Mi clave
+            <KeyRound className="h-3.5 w-3.5 shrink-0" />
+            <span className="hidden md:inline">Mi clave</span>
           </button>
 
           <button
             type="button"
             onClick={onLogout}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-slate-300 bg-slate-900 border border-slate-800 hover:border-rose-500/40 hover:text-rose-400"
+            aria-label="Cerrar sesión"
+            title="Cerrar sesión"
+            className="h-9 sm:h-8 flex items-center gap-1.5 px-2.5 sm:px-3 rounded-lg text-xs text-slate-300 bg-slate-900 border border-slate-800 hover:border-rose-500/40 hover:text-rose-400"
           >
-            <LogOut className="h-3.5 w-3.5" />
-            Cerrar sesión
+            <LogOut className="h-3.5 w-3.5 shrink-0" />
+            <span className="hidden sm:inline">Cerrar sesión</span>
           </button>
 
           <button
@@ -454,7 +724,7 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
             aria-label={
               theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
             }
-            className="h-8 w-8 inline-flex items-center justify-center rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500/50 text-slate-300 transition-transform active:scale-90"
+            className="h-9 w-9 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500/50 text-slate-300 transition-transform active:scale-90 shrink-0"
           >
             {theme === 'dark' ? (
               <Sun className="h-4 w-4 text-amber-400" />
@@ -465,12 +735,12 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
         </div>
       </header>
 
-      <main className="flex-1 p-6 max-w-[1500px] w-full mx-auto space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
+      <main className="flex-1 p-3.5 sm:p-5 lg:p-6 pb-8 max-w-[1500px] w-full mx-auto space-y-4 sm:space-y-6 min-w-0">
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3 sm:gap-4">
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-indigo-400" />
-              <h1 className="text-xl font-semibold text-slate-100">
+              <ShieldCheck className="h-5 w-5 text-indigo-400 shrink-0" />
+              <h1 className="text-lg sm:text-xl font-semibold text-slate-100">
                 Dashboard de Agencia (Super Admin)
               </h1>
             </div>
@@ -479,60 +749,60 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 bg-slate-900 border border-slate-800 p-1 rounded-xl">
+          <div className="flex items-center gap-1.5 bg-slate-900 border border-slate-800 p-1 rounded-xl overflow-x-auto no-scrollbar max-w-full">
             <button
               type="button"
               onClick={() => setActiveTab('tenants')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 activeTab === 'tenants'
                   ? 'bg-indigo-600 text-white'
                   : 'text-slate-400 hover:text-slate-100'
               }`}
             >
-              <Building2 className="h-3.5 w-3.5" />
-              Empresas y Activos ({tenants.length})
+              <Building2 className="h-3.5 w-3.5 shrink-0" />
+              Empresas ({tenants.length})
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('users')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 activeTab === 'users'
                   ? 'bg-indigo-600 text-white'
                   : 'text-slate-400 hover:text-slate-100'
               }`}
             >
-              <Users className="h-3.5 w-3.5" />
-              Usuarios y Permisos ({clientUsers.length})
+              <Users className="h-3.5 w-3.5 shrink-0" />
+              Usuarios ({clientUsers.length})
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('requests')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 activeTab === 'requests'
                   ? 'bg-indigo-600 text-white'
                   : 'text-slate-400 hover:text-slate-100'
               }`}
             >
-              <Inbox className="h-3.5 w-3.5" />
+              <Inbox className="h-3.5 w-3.5 shrink-0" />
               Peticiones ({pendingRequestsCount})
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('activity')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 activeTab === 'activity'
                   ? 'bg-indigo-600 text-white'
                   : 'text-slate-400 hover:text-slate-100'
               }`}
             >
-              <Activity className="h-3.5 w-3.5" />
+              <Activity className="h-3.5 w-3.5 shrink-0" />
               Actividad ({activities.length})
             </button>
           </div>
         </div>
 
-        {/* KPIs Globales */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* KPIs Globales (2 cols móvil -> 4 cols desktop) */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
           <KpiCard
             label="Empresas Activas"
             value={`${activeTenantsCount} / ${tenants.length}`}
@@ -575,10 +845,10 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
 
         {/* TAB 1: EMPRESAS Y ACTIVOS */}
         {activeTab === 'tenants' && (
-          <div className="rounded-xl bg-slate-900/85 border border-slate-800/80 p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 w-full sm:w-72">
-                <Search className="h-3.5 w-3.5 text-slate-400" />
+          <div className="rounded-xl bg-slate-900/85 border border-slate-800/80 p-4 sm:p-5 space-y-4">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+              <div className="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 sm:py-1.5 w-full md:w-72">
+                <Search className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                 <input
                   type="text"
                   placeholder="Buscar empresa o rubro..."
@@ -588,14 +858,14 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
                 />
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center gap-1.5">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 max-w-full">
                   {(['ALL', 'active', 'trial', 'suspended'] as const).map((st) => (
                     <button
                       key={st}
                       type="button"
                       onClick={() => setTenantStatusFilter(st)}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-medium border ${
+                      className={`px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 ${
                         tenantStatusFilter === st
                           ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
                           : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-slate-200'
@@ -614,7 +884,7 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowNewTenantForm((v) => !v)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium shrink-0"
                 >
                   <Plus className="h-3.5 w-3.5" /> Nueva empresa
                 </button>
@@ -732,7 +1002,154 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
               </form>
             )}
 
-            <div className="overflow-x-auto">
+            {/* Vista móvil y tablet de empresas (< lg) */}
+            <div className="space-y-3 lg:hidden">
+              {filteredTenants.map((tenant) => {
+                const tInts = allIntegrations.filter(
+                  (i) => i.tenant_id === tenant.id
+                );
+                const tConnected = tInts.filter(
+                  (i) => i.status === 'connected'
+                ).length;
+                const tAttention = tInts.filter(
+                  (i) => i.status === 'attention'
+                ).length;
+                const assignedUsersCount = clientUsers.filter(
+                  (u) => u.tenant_id === tenant.id
+                ).length;
+                const isConfiguring = configTenantId === tenant.id;
+
+                return (
+                  <div
+                    key={tenant.id}
+                    className="rounded-xl bg-slate-950/75 border border-slate-800 overflow-hidden"
+                  >
+                    <div className="p-3.5 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div
+                            className="h-9 w-9 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0 overflow-hidden border border-slate-700"
+                            style={{
+                              background: tenant.logo_url
+                                ? `linear-gradient(135deg, ${tenant.brand_primary}28, #0f172a)`
+                                : `linear-gradient(135deg, ${tenant.brand_primary}, ${tenant.brand_secondary})`,
+                            }}
+                          >
+                            {tenant.logo_url ? (
+                              <img
+                                src={tenant.logo_url}
+                                alt={tenant.name}
+                                className="h-full w-full object-contain p-0.5"
+                              />
+                            ) : (
+                              tenant.initials
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-slate-100 truncate">
+                              {tenant.name}
+                            </p>
+                            <p className="text-[11px] text-slate-500 truncate">
+                              {tenant.industry} · {tenant.currency}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+                          <StatusBadge label={tenant.plan} variant="indigo" />
+                          <StatusBadge
+                            label={TENANT_STATUS_META[tenant.status].label}
+                            variant={TENANT_STATUS_META[tenant.status].variant}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                        <div className="rounded-lg bg-slate-900/90 border border-slate-800/80 px-2.5 py-1.5">
+                          <p className="text-[10px] text-slate-400">Ventas Mes</p>
+                          <p className="font-semibold text-emerald-400">
+                            {formatCurrency(tenant.monthly_gmv)}
+                          </p>
+                        </div>
+                        <div className="rounded-lg bg-slate-900/90 border border-slate-800/80 px-2.5 py-1.5">
+                          <p className="text-[10px] text-slate-400">Eventos 24h</p>
+                          <p className="font-medium text-slate-200">
+                            {formatNumber(tenant.events_24h)}
+                          </p>
+                        </div>
+                        <div className="rounded-lg bg-slate-900/90 border border-slate-800/80 px-2.5 py-1.5">
+                          <p className="text-[10px] text-slate-400">Usuarios / Módulos</p>
+                          <p className="font-medium text-slate-200">
+                            {assignedUsersCount} usr · {tenant.enabled_modules.length}/6
+                          </p>
+                        </div>
+                        <div className="rounded-lg bg-slate-900/90 border border-slate-800/80 px-2.5 py-1.5">
+                          <p className="text-[10px] text-slate-400">Integraciones</p>
+                          <p className="font-medium text-slate-200">
+                            {tConnected}/{tInts.length || 0}
+                            {tAttention > 0 && (
+                              <span className="ml-1 text-[10px] text-amber-400">
+                                ({tAttention}!)
+                              </span>
+                            )}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => onOpenTenant(tenant.id)}
+                          className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" /> Ver panel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setConfigTenantId(isConfiguring ? null : tenant.id)
+                          }
+                          className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs border ${
+                            isConfiguring
+                              ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
+                              : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-indigo-500/40'
+                          }`}
+                        >
+                          <Sliders className="h-3.5 w-3.5" /> Marca y Módulos
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onToggleTenantStatus(tenant.id)}
+                          className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs border ${
+                            tenant.status === 'suspended'
+                              ? 'text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/15'
+                              : 'text-rose-400 border-rose-500/30 hover:bg-rose-500/15'
+                          }`}
+                        >
+                          {tenant.status === 'suspended' ? (
+                            <>
+                              <PlayCircle className="h-3.5 w-3.5" /> Activar
+                            </>
+                          ) : (
+                            <>
+                              <PauseCircle className="h-3.5 w-3.5" /> Pausar
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    {isConfiguring && (
+                      <div className="border-t border-slate-800 bg-slate-900/50 p-3.5">
+                        {renderTenantConfigPanel(tenant, assignedUsersCount)}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Vista escritorio de empresas (lg+) */}
+            <div className="hidden lg:block overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-slate-800 text-slate-400">
                   <tr>
@@ -880,282 +1297,8 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
 
                         {isConfiguring && (
                           <tr className="bg-slate-950/75">
-                            <td colSpan={9} className="p-4 space-y-4">
-                              <div className="flex flex-wrap items-center justify-between gap-2">
-                                <p className="text-xs font-semibold text-slate-100">
-                                  Módulos e Integraciones Habilitados para{' '}
-                                  {tenant.name}
-                                </p>
-                                <span className="text-[11px] text-slate-400">
-                                  Se sincroniza automáticamente como vista predeterminada de sus{' '}
-                                  <strong>{assignedUsersCount}</strong> usuarios asignados.
-                                </span>
-                              </div>
-
-                              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                  <p className="text-[11px] font-medium text-slate-400">
-                                    Módulos Generales de la Empresa:
-                                  </p>
-                                  <div className="flex flex-wrap gap-2">
-                                    {ALL_CLIENT_MODULES.map((mod) => {
-                                      const on =
-                                        tenant.enabled_modules.includes(mod.id);
-                                      return (
-                                        <button
-                                          key={mod.id}
-                                          type="button"
-                                          onClick={() =>
-                                            onToggleTenantModule(
-                                              tenant.id,
-                                              mod.id
-                                            )
-                                          }
-                                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs border transition-colors ${
-                                            on
-                                              ? 'bg-emerald-500/15 border-emerald-500/40 text-slate-100'
-                                              : 'bg-slate-900 border-slate-800 text-slate-500'
-                                          }`}
-                                        >
-                                          {on ? (
-                                            <Eye className="h-3.5 w-3.5 text-emerald-400" />
-                                          ) : (
-                                            <EyeOff className="h-3.5 w-3.5 text-slate-500" />
-                                          )}
-                                          {mod.label}
-                                        </button>
-                                      );
-                                    })}
-                                  </div>
-                                </div>
-
-                                <div className="space-y-2">
-                                  <p className="text-[11px] font-medium text-slate-400">
-                                    Integraciones Permitidas para la Empresa:
-                                  </p>
-                                  <div className="flex flex-wrap gap-2">
-                                    {ALL_INTEGRATION_PROVIDERS.map((prov) => {
-                                      const on =
-                                        tenant.enabled_integrations.includes(
-                                          prov.provider
-                                        );
-                                      return (
-                                        <button
-                                          key={prov.provider}
-                                          type="button"
-                                          onClick={() =>
-                                            onToggleTenantIntegration(
-                                              tenant.id,
-                                              prov.provider
-                                            )
-                                          }
-                                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs border transition-colors ${
-                                            on
-                                              ? 'bg-indigo-500/15 border-indigo-500/40 text-slate-100'
-                                              : 'bg-slate-900 border-slate-800 text-slate-500'
-                                          }`}
-                                        >
-                                          {on ? (
-                                            <Eye className="h-3.5 w-3.5 text-indigo-400" />
-                                          ) : (
-                                            <EyeOff className="h-3.5 w-3.5 text-slate-500" />
-                                          )}
-                                          {prov.label}
-                                        </button>
-                                      );
-                                    })}
-                                  </div>
-                                </div>
-                              </div>
-
-                              {/* Identidad visual, logo y dinamismo de inicio */}
-                              <div className="pt-4 border-t border-slate-800/80 space-y-3">
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <div className="flex items-center gap-2">
-                                    <Palette className="h-4 w-4 text-indigo-400" />
-                                    <p className="text-xs font-semibold text-slate-100">
-                                      Logo y Dinamismo de Pantalla de Inicio
-                                    </p>
-                                    {autoColorNotice?.tenantId === tenant.id && (
-                                      <StatusBadge
-                                        label={autoColorNotice.text}
-                                        variant="emerald"
-                                      />
-                                    )}
-                                  </div>
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        onPreviewBrandSplash({
-                                          isDefaultEnton: false,
-                                          name: tenant.name,
-                                          initials: tenant.initials,
-                                          industry: tenant.industry,
-                                          logo_url: tenant.logo_url,
-                                          brand_primary: tenant.brand_primary,
-                                          brand_secondary: tenant.brand_secondary,
-                                          login_motion: tenant.login_motion,
-                                          tagline: tenant.tagline,
-                                        })
-                                      }
-                                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-medium hover:bg-emerald-500/25"
-                                    >
-                                      <Sparkles className="h-3 w-3" />
-                                      Probar carga
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => handleCopyTenantLoginUrl(tenant)}
-                                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-indigo-500/15 border border-indigo-500/35 text-indigo-300 text-[11px] font-medium hover:bg-indigo-500/25"
-                                    >
-                                      <Copy className="h-3 w-3" />
-                                      {copiedLoginLinkId === tenant.id
-                                        ? 'Enlace copiado'
-                                        : `Copiar enlace (?empresa=${tenant.slug})`}
-                                    </button>
-                                  </div>
-                                </div>
-
-                                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-                                  {/* Vista previa del emblema */}
-                                  <div className="lg:col-span-3 flex items-center gap-3 rounded-xl bg-slate-900/90 border border-slate-800 p-3">
-                                    <CompanyBrandEmblem
-                                      size="sm"
-                                      brand={{
-                                        isDefaultEnton: false,
-                                        name: tenant.name,
-                                        initials: tenant.initials,
-                                        industry: tenant.industry,
-                                        logo_url: tenant.logo_url,
-                                        brand_primary: tenant.brand_primary,
-                                        brand_secondary: tenant.brand_secondary,
-                                        login_motion: tenant.login_motion,
-                                        tagline: tenant.tagline,
-                                      }}
-                                    />
-                                    <div className="min-w-0">
-                                      <p className="text-xs font-semibold text-slate-100 truncate">
-                                        {tenant.name}
-                                      </p>
-                                      <p className="text-[10px] text-slate-400 flex items-center gap-1">
-                                        <Sparkles className="h-3 w-3 text-indigo-400 shrink-0" />
-                                        {LOGIN_MOTION_LABELS[tenant.login_motion].name}
-                                      </p>
-                                    </div>
-                                  </div>
-
-                                  {/* Controles de logo, colores, dominio y dinamismo */}
-                                  <div className="lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                                    <label className="space-y-1">
-                                      <span className="text-[11px] text-slate-400">
-                                        Dinamismo de inicio
-                                      </span>
-                                      <select
-                                        value={tenant.login_motion}
-                                        onChange={(e) =>
-                                          onUpdateTenantBrand(tenant.id, {
-                                            login_motion: e.target
-                                              .value as LoginMotionStyle,
-                                          })
-                                        }
-                                        className="w-full bg-slate-900 border border-slate-700 rounded-md px-2 py-1.5 text-xs text-slate-100"
-                                      >
-                                        {(
-                                          Object.keys(
-                                            LOGIN_MOTION_LABELS
-                                          ) as LoginMotionStyle[]
-                                        ).map((m) => (
-                                          <option key={m} value={m}>
-                                            {LOGIN_MOTION_LABELS[m].name}
-                                          </option>
-                                        ))}
-                                      </select>
-                                    </label>
-
-                                    <div className="space-y-1">
-                                      <span className="text-[11px] text-slate-400 block">
-                                        Colores de marca
-                                      </span>
-                                      <div className="flex items-center gap-2">
-                                        <input
-                                          type="color"
-                                          value={tenant.brand_primary}
-                                          onChange={(e) =>
-                                            onUpdateTenantBrand(tenant.id, {
-                                              brand_primary: e.target.value,
-                                            })
-                                          }
-                                          title="Color primario"
-                                          className="h-8 w-10 rounded bg-transparent cursor-pointer border border-slate-700"
-                                        />
-                                        <input
-                                          type="color"
-                                          value={tenant.brand_secondary}
-                                          onChange={(e) =>
-                                            onUpdateTenantBrand(tenant.id, {
-                                              brand_secondary: e.target.value,
-                                            })
-                                          }
-                                          title="Color secundario"
-                                          className="h-8 w-10 rounded bg-transparent cursor-pointer border border-slate-700"
-                                        />
-                                      </div>
-                                    </div>
-
-                                    <label className="space-y-1">
-                                      <span className="text-[11px] text-slate-400">
-                                        Dominio de correo
-                                      </span>
-                                      <input
-                                        type="text"
-                                        placeholder="ej. empresa.com"
-                                        value={tenant.email_domain ?? ''}
-                                        onChange={(e) =>
-                                          onUpdateTenantBrand(tenant.id, {
-                                            email_domain: e.target.value.trim() || null,
-                                          })
-                                        }
-                                        className="w-full bg-slate-900 border border-slate-700 rounded-md px-2 py-1.5 text-xs text-slate-100"
-                                      />
-                                    </label>
-
-                                    <div className="space-y-1">
-                                      <span className="text-[11px] text-slate-400 block">
-                                        Logo de la empresa
-                                      </span>
-                                      <label className="inline-flex items-center justify-center gap-1.5 w-full px-2.5 py-1.5 rounded-md bg-slate-900 border border-slate-700 hover:border-indigo-500/50 text-xs text-slate-200 cursor-pointer">
-                                        <ImagePlus className="h-3.5 w-3.5 text-indigo-400" />
-                                        {tenant.logo_url ? 'Cambiar logo' : 'Subir logo'}
-                                        <input
-                                          type="file"
-                                          accept="image/*"
-                                          onChange={(e) =>
-                                            handleLogoFileUpload(tenant.id, e)
-                                          }
-                                          className="hidden"
-                                        />
-                                      </label>
-                                    </div>
-
-                                    <label className="sm:col-span-2 lg:col-span-4 space-y-1">
-                                      <span className="text-[11px] text-slate-400">
-                                        Frase de bienvenida en el inicio
-                                      </span>
-                                      <input
-                                        type="text"
-                                        value={tenant.tagline}
-                                        onChange={(e) =>
-                                          onUpdateTenantBrand(tenant.id, {
-                                            tagline: e.target.value,
-                                          })
-                                        }
-                                        className="w-full bg-slate-900 border border-slate-700 rounded-md px-2.5 py-1.5 text-xs text-slate-100"
-                                      />
-                                    </label>
-                                  </div>
-                                </div>
-                              </div>
+                            <td colSpan={9} className="p-4">
+                              {renderTenantConfigPanel(tenant, assignedUsersCount)}
                             </td>
                           </tr>
                         )}
@@ -1296,11 +1439,11 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
               </div>
 
               {/* Panel de visibilidad granular */}
-              <div className="lg:col-span-7 rounded-xl bg-slate-900/85 border border-slate-800/80 p-5 space-y-5">
+              <div className="lg:col-span-7 rounded-xl bg-slate-900/85 border border-slate-800/80 p-4 sm:p-5 space-y-5 min-w-0">
                 {selectedUser ? (
                   <>
-                    <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-800">
-                      <div className="space-y-2 flex-1 min-w-[240px]">
+                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 pb-3 border-b border-slate-800">
+                      <div className="space-y-2 flex-1 min-w-0">
                         <div>
                           <h3 className="text-sm font-semibold text-slate-100">
                             Permisos y Empresa de {selectedUser.name}
@@ -1458,20 +1601,22 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
                     {/* Restablecer contraseña del usuario cliente */}
                     <form
                       onSubmit={(e) => handleSubmitClientReset(e, selectedUser.id)}
-                      className="pt-3 border-t border-slate-800/80 flex flex-wrap items-center gap-2"
+                      className="pt-3 border-t border-slate-800/80 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2"
                     >
-                      <KeyRound className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-                      <input
-                        type="password"
-                        minLength={8}
-                        placeholder="Asignar nueva contraseña (mín. 8 caracteres)"
-                        value={clientResetPwd}
-                        onChange={(e) => setClientResetPwd(e.target.value)}
-                        className="flex-1 min-w-[200px] bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
-                      />
+                      <div className="flex items-center gap-2 flex-1 min-w-0">
+                        <KeyRound className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                        <input
+                          type="password"
+                          minLength={8}
+                          placeholder="Asignar nueva contraseña (mín. 8 caracteres)"
+                          value={clientResetPwd}
+                          onChange={(e) => setClientResetPwd(e.target.value)}
+                          className="flex-1 min-w-0 w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 sm:py-1.5 text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
+                        />
+                      </div>
                       <button
                         type="submit"
-                        className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-100 font-medium border border-slate-700"
+                        className="px-3 py-2 sm:py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-100 font-medium border border-slate-700"
                       >
                         Actualizar clave
                       </button>
@@ -1495,15 +1640,15 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
         {/* TAB 3: PETICIONES DE CLIENTES */}
         {activeTab === 'requests' && (
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 max-w-full">
                 {(['ALL', 'pending', 'in_progress', 'resolved', 'rejected'] as const).map(
                   (st) => (
                     <button
                       key={st}
                       type="button"
                       onClick={() => setRequestFilter(st)}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-medium border ${
+                      className={`px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 ${
                         requestFilter === st
                           ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
                           : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
@@ -1526,7 +1671,7 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
               <button
                 type="button"
                 onClick={() => setShowNewReqForm((v) => !v)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium shrink-0"
               >
                 <Plus className="h-3.5 w-3.5" /> Registrar petición
               </button>
@@ -1674,7 +1819,7 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
 
         {/* TAB 4: ACTIVIDAD GLOBAL */}
         {activeTab === 'activity' && (
-          <div className="rounded-xl bg-slate-900/85 border border-slate-800/80 p-5 space-y-3">
+          <div className="rounded-xl bg-slate-900/85 border border-slate-800/80 p-4 sm:p-5 space-y-3">
             <h2 className="text-sm font-semibold text-slate-100">
               Auditoría y Actividad Reciente en Toda la Plataforma
             </h2>
@@ -1682,9 +1827,9 @@ export const SuperAdminModule: React.FC<SuperAdminModuleProps> = ({
               {activities.map((item) => (
                 <div
                   key={item.id}
-                  className="py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
+                  className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 text-xs"
                 >
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5 min-w-0">
                     <StatusBadge
                       label={ACTIVITY_BADGE[item.category].label}
                       variant={ACTIVITY_BADGE[item.category].variant}

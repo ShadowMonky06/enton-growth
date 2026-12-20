@@ -97,9 +97,9 @@ export const AcquisitionCapiModule: React.FC<AcquisitionCapiModuleProps> = ({
   })();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-slate-100">
+        <h1 className="text-lg sm:text-xl font-semibold text-slate-100">
           Visitas, Embudo de Compra y Calidad de Medición
         </h1>
         <p className="text-xs text-slate-400 mt-1">
@@ -107,8 +107,8 @@ export const AcquisitionCapiModule: React.FC<AcquisitionCapiModuleProps> = ({
         </p>
       </div>
 
-      {/* KPIs CAPI & UX */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* KPIs CAPI & UX (mobile-first: 2 cols móvil -> 4 cols desktop) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         <KpiCard
           label="Calidad de Medición (0–10)"
           value={globalEmq.toFixed(2)}
@@ -150,20 +150,20 @@ export const AcquisitionCapiModule: React.FC<AcquisitionCapiModuleProps> = ({
       </div>
 
       {/* Comparativa Pixel vs CAPI + Embudo */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 rounded-xl bg-slate-900/85 border border-slate-800/80 p-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+        <div className="lg:col-span-7 rounded-xl bg-slate-900/85 border border-slate-800/80 p-4 sm:p-5">
           <h2 className="text-sm font-semibold text-slate-100 mb-1">
             Registros del Navegador vs. Servidor (Sin Duplicados)
           </h2>
           <p className="text-[11px] text-slate-500 mb-4">
             Compara lo que mide el navegador del cliente frente a la medición directa de tu servidor para no perder ventas por bloqueadores.
           </p>
-          <div className="h-64">
+          <div className="h-56 sm:h-64">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={funnelByEvent} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+              <BarChart data={funnelByEvent} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
-                <XAxis dataKey="event_name" stroke="#64748b" fontSize={11} />
-                <YAxis stroke="#64748b" fontSize={11} />
+                <XAxis dataKey="event_name" stroke="#64748b" fontSize={10} interval={0} />
+                <YAxis stroke="#64748b" fontSize={10} width={44} />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: 'var(--chart-tooltip-bg)',
@@ -183,11 +183,11 @@ export const AcquisitionCapiModule: React.FC<AcquisitionCapiModuleProps> = ({
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-xl bg-slate-900/85 border border-slate-800/80 p-5 space-y-3">
+        <div className="lg:col-span-5 rounded-xl bg-slate-900/85 border border-slate-800/80 p-4 sm:p-5 space-y-3">
           <h2 className="text-sm font-semibold text-slate-100">
             Recorrido del Cliente Paso a Paso
           </h2>
-          <div className="space-y-3">
+          <div className="space-y-2.5 sm:space-y-3">
             {funnelByEvent.map((step, idx) => {
               const prev = idx > 0 ? funnelByEvent[idx - 1].dedup : step.dedup;
               const stepRate = prev > 0 ? (step.dedup / prev) * 100 : 100;
@@ -196,8 +196,8 @@ export const AcquisitionCapiModule: React.FC<AcquisitionCapiModuleProps> = ({
                   key={step.event_name}
                   className="rounded-lg bg-slate-950/70 border border-slate-800 p-3 flex items-center justify-between gap-3"
                 >
-                  <div>
-                    <div className="flex items-center gap-2">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                       <span className="text-xs font-semibold text-slate-100">
                         {idx + 1}. {step.event_name}
                       </span>
@@ -209,7 +209,7 @@ export const AcquisitionCapiModule: React.FC<AcquisitionCapiModuleProps> = ({
                       />
                     </div>
                     <p className="text-[11px] text-slate-400 mt-1">
-                      Sin duplicados: {formatPercent(step.avgDedupRate)} · Navegador {formatNumber(step.pixel)} vs. Servidor {formatNumber(step.capi)}
+                      Sin duplicados: {formatPercent(step.avgDedupRate)} · Nav. {formatNumber(step.pixel)} vs. Serv. {formatNumber(step.capi)}
                     </p>
                   </div>
                   <div className="text-right shrink-0">
@@ -229,8 +229,8 @@ export const AcquisitionCapiModule: React.FC<AcquisitionCapiModuleProps> = ({
         </div>
       </div>
 
-      {/* Tabla de rebote por landing / dispositivo / velocidad */}
-      <div className="rounded-xl bg-slate-900/85 border border-slate-800/80 p-5">
+      {/* Rebote por landing: Tarjetas en móvil (< md) y Tabla en tablet/desktop (md+) */}
+      <div className="rounded-xl bg-slate-900/85 border border-slate-800/80 p-4 sm:p-5">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-sm font-semibold text-slate-100">
@@ -241,7 +241,67 @@ export const AcquisitionCapiModule: React.FC<AcquisitionCapiModuleProps> = ({
             </p>
           </div>
         </div>
-        <div className="overflow-x-auto">
+
+        {/* Vista móvil de tarjetas */}
+        <div className="space-y-3 md:hidden">
+          {webPages.map((row) => {
+            const highBounce =
+              row.device === 'Mobile' &&
+              row.bounce_rate_pct > thresholds.max_mobile_bounce_pct;
+            const slowLcp = row.avg_lcp_sec > 3.0;
+            return (
+              <div
+                key={row.id}
+                className="rounded-lg bg-slate-950/70 border border-slate-800 p-3.5 space-y-2.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-xs font-mono font-medium text-slate-100 break-all">
+                      {row.landing_path}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                      <StatusBadge label={formatChannelLabel(row.channel)} variant="slate" />
+                      <span className="text-[11px] text-slate-400">
+                        {row.device === 'Mobile' ? 'Celular' : 'Computadora'}
+                      </span>
+                    </div>
+                  </div>
+                  {highBounce || slowLcp ? (
+                    <StatusBadge label="Revisar página" variant="rose" />
+                  ) : (
+                    <StatusBadge label="Óptima" variant="emerald" />
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="rounded-md bg-slate-900/90 border border-slate-800/80 px-2.5 py-1.5">
+                    <p className="text-[10px] text-slate-400">Visitas</p>
+                    <p className="font-semibold text-slate-100">{formatNumber(row.sessions)}</p>
+                  </div>
+                  <div className="rounded-md bg-slate-900/90 border border-slate-800/80 px-2.5 py-1.5">
+                    <p className="text-[10px] text-slate-400">Salidas Rápidas</p>
+                    <p className={`font-semibold ${highBounce ? 'text-rose-400' : 'text-slate-100'}`}>
+                      {formatPercent(row.bounce_rate_pct)}
+                    </p>
+                  </div>
+                  <div className="rounded-md bg-slate-900/90 border border-slate-800/80 px-2.5 py-1.5">
+                    <p className="text-[10px] text-slate-400">Tiempo de Carga</p>
+                    <p className={`font-semibold ${slowLcp ? 'text-amber-400' : 'text-emerald-400'}`}>
+                      {row.avg_lcp_sec.toFixed(1)}s
+                    </p>
+                  </div>
+                  <div className="rounded-md bg-slate-900/90 border border-slate-800/80 px-2.5 py-1.5">
+                    <p className="text-[10px] text-slate-400">Pasaron a Pago</p>
+                    <p className="font-semibold text-slate-100">{formatPercent(row.checkout_rate_pct)}</p>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Vista tablet / escritorio de tabla */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-slate-800 text-slate-400">
               <tr>
@@ -307,15 +367,57 @@ export const AcquisitionCapiModule: React.FC<AcquisitionCapiModuleProps> = ({
         </div>
       </div>
 
-      {/* Últimos eventos */}
-      <div className="rounded-xl bg-slate-900/85 border border-slate-800/80 p-5">
+      {/* Últimos eventos: Tarjetas en móvil (< md) y Tabla en tablet/desktop (md+) */}
+      <div className="rounded-xl bg-slate-900/85 border border-slate-800/80 p-4 sm:p-5">
         <div className="flex items-center gap-2 mb-3">
-          <ShieldAlert className="h-4 w-4 text-indigo-400" />
+          <ShieldAlert className="h-4 w-4 text-indigo-400 shrink-0" />
           <h2 className="text-sm font-semibold text-slate-100">
             Últimos Eventos Recibidos (Verificación Sin Conteo Doble)
           </h2>
         </div>
-        <div className="overflow-x-auto">
+
+        {/* Vista móvil de tarjetas */}
+        <div className="space-y-2.5 md:hidden">
+          {capiSamples.map((ev) => (
+            <div
+              key={ev.event_id}
+              className="rounded-lg bg-slate-950/70 border border-slate-800 p-3 space-y-2"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-slate-100">
+                  {EVENT_LABELS[ev.event_name]}
+                </span>
+                <span className="text-xs font-semibold text-emerald-400">
+                  {formatCurrency(ev.value)}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <StatusBadge
+                  label={SOURCE_LABELS[ev.source]}
+                  variant={
+                    ev.source === 'PIXEL_AND_CAPI'
+                      ? 'emerald'
+                      : ev.source === 'CAPI_ONLY'
+                        ? 'sky'
+                        : 'amber'
+                  }
+                />
+                <StatusBadge label={formatChannelLabel(ev.channel)} variant="slate" />
+                <StatusBadge
+                  label={`Calidad ${ev.emq_score.toFixed(1)}`}
+                  variant={ev.emq_score >= thresholds.min_emq_score ? 'emerald' : 'rose'}
+                />
+              </div>
+              <div className="flex items-center justify-between gap-2 text-[10px] text-slate-500 pt-1 border-t border-slate-800/80">
+                <span className="font-mono text-indigo-300 truncate">{ev.event_id}</span>
+                <span className="shrink-0">{ev.event_time}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Vista tablet / escritorio de tabla */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-slate-800 text-slate-400">
               <tr>

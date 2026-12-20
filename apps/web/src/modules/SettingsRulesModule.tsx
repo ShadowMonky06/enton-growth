@@ -306,10 +306,10 @@ export const SettingsRulesModule: React.FC<SettingsRulesModuleProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-100">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-xl font-semibold text-slate-100">
             Configuración de {activeTenant.name}
           </h1>
           <p className="text-xs text-slate-400 mt-1">
@@ -317,42 +317,42 @@ export const SettingsRulesModule: React.FC<SettingsRulesModuleProps> = ({
           </p>
         </div>
 
-        {/* Submódulos (3 pestañas limpias) */}
-        <div className="flex flex-wrap items-center gap-1.5 bg-slate-900 border border-slate-800 p-1 rounded-xl">
+        {/* Submódulos (3 pestañas limpias con scroll horizontal en móvil) */}
+        <div className="flex items-center gap-1.5 bg-slate-900 border border-slate-800 p-1 rounded-xl overflow-x-auto no-scrollbar max-w-full">
           <button
             type="button"
             onClick={() => setActiveTab('integrations')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
               activeTab === 'integrations'
                 ? 'bg-indigo-600 text-white'
                 : 'text-slate-400 hover:text-slate-100'
             }`}
           >
-            <Plug className="h-3.5 w-3.5" />
+            <Plug className="h-3.5 w-3.5 shrink-0" />
             Integraciones ({connectedCount}/{integrations.length})
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('commissions')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
               activeTab === 'commissions'
                 ? 'bg-indigo-600 text-white'
                 : 'text-slate-400 hover:text-slate-100'
             }`}
           >
-            <Percent className="h-3.5 w-3.5" />
+            <Percent className="h-3.5 w-3.5 shrink-0" />
             Comisiones y Costos
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('goals')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
               activeTab === 'goals'
                 ? 'bg-indigo-600 text-white'
                 : 'text-slate-400 hover:text-slate-100'
             }`}
           >
-            <Target className="h-3.5 w-3.5" />
+            <Target className="h-3.5 w-3.5 shrink-0" />
             Metas y Alertas
           </button>
         </div>
@@ -480,13 +480,65 @@ export const SettingsRulesModule: React.FC<SettingsRulesModuleProps> = ({
               />
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-md px-3 py-1.5 text-xs font-medium"
+                className="inline-flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-md px-3 py-2 sm:py-1.5 text-xs font-medium"
               >
                 <Plus className="h-3.5 w-3.5" /> Agregar
               </button>
             </form>
 
-            <div className="overflow-x-auto">
+            {/* Vista móvil de reglas de comisión (< md) */}
+            <div className="space-y-2.5 md:hidden">
+              {commissionRules.map((rule) => {
+                const isActive = rule.effective_to === null;
+                return (
+                  <div
+                    key={rule.id}
+                    className="rounded-lg bg-slate-950/75 border border-slate-800 p-3.5 space-y-2"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-slate-100">{rule.name}</p>
+                        <p className="text-[11px] text-slate-400">
+                          {SCOPE_LABELS[rule.scope_type]} ({rule.scope_value})
+                        </p>
+                      </div>
+                      <StatusBadge
+                        label={isActive ? 'Activa' : 'Anterior'}
+                        variant={isActive ? 'emerald' : 'slate'}
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-300">
+                      <span>
+                        Tarifa: <strong>{rule.rate_pct.toFixed(2)}%</strong> +{' '}
+                        <strong>{formatCurrency(rule.fixed_fee, 2)}</strong>
+                      </span>
+                      <span className="font-mono text-[11px] text-slate-400">
+                        {rule.effective_from} → {rule.effective_to ?? 'Actual'}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800/80">
+                      {isActive && (
+                        <button
+                          onClick={() => onCloseCommissionRule(rule.id)}
+                          className="px-2.5 py-1 rounded-md text-amber-400 bg-amber-500/10 border border-amber-500/25 text-[11px]"
+                        >
+                          Finalizar hoy
+                        </button>
+                      )}
+                      <button
+                        onClick={() => onDeleteCommissionRule(rule.id)}
+                        title="Eliminar"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-rose-400 bg-rose-500/10 border border-rose-500/25 text-[11px]"
+                      >
+                        <Trash2 className="h-3 w-3" /> Eliminar
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-slate-800 text-slate-400">
                   <tr>
@@ -553,11 +605,77 @@ export const SettingsRulesModule: React.FC<SettingsRulesModuleProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl bg-slate-900/85 border border-slate-800/80 p-5 space-y-3">
+          <div className="rounded-xl bg-slate-900/85 border border-slate-800/80 p-4 sm:p-5 space-y-3">
             <h2 className="text-sm font-semibold text-slate-100">
               2. Precios y Costos Base por Producto
             </h2>
-            <div className="overflow-x-auto">
+
+            {/* Vista móvil de productos editables (< md) */}
+            <div className="space-y-3 md:hidden">
+              {products.map((p) => (
+                <div
+                  key={p.id}
+                  className="rounded-lg bg-slate-950/75 border border-slate-800 p-3.5 space-y-2.5"
+                >
+                  <div>
+                    <p className="text-xs font-semibold text-slate-100">{p.name}</p>
+                    <p className="text-[11px] font-mono text-slate-500">{p.sku}</p>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-xs">
+                    <label className="space-y-1">
+                      <span className="text-[10px] text-slate-400 block">Precio Venta</span>
+                      <input
+                        type="number"
+                        step="0.5"
+                        value={p.sale_price}
+                        onChange={(e) =>
+                          onUpdateProductCosts(p.id, {
+                            sale_price: parseFloat(e.target.value) || 0,
+                            base_unit_cost: p.base_unit_cost,
+                            base_shipping_cost: p.base_shipping_cost,
+                          })
+                        }
+                        className="w-full text-right bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-100"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-[10px] text-slate-400 block">Costo Prod.</span>
+                      <input
+                        type="number"
+                        step="0.1"
+                        value={p.base_unit_cost}
+                        onChange={(e) =>
+                          onUpdateProductCosts(p.id, {
+                            sale_price: p.sale_price,
+                            base_unit_cost: parseFloat(e.target.value) || 0,
+                            base_shipping_cost: p.base_shipping_cost,
+                          })
+                        }
+                        className="w-full text-right bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-100"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-[10px] text-slate-400 block">Envío</span>
+                      <input
+                        type="number"
+                        step="0.1"
+                        value={p.base_shipping_cost}
+                        onChange={(e) =>
+                          onUpdateProductCosts(p.id, {
+                            sale_price: p.sale_price,
+                            base_unit_cost: p.base_unit_cost,
+                            base_shipping_cost: parseFloat(e.target.value) || 0,
+                          })
+                        }
+                        className="w-full text-right bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-100"
+                      />
+                    </label>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-slate-800 text-slate-400">
                   <tr>
@@ -630,12 +748,90 @@ export const SettingsRulesModule: React.FC<SettingsRulesModuleProps> = ({
 
       {/* SUBMÓDULO 6.3: METAS Y ALERTAS */}
       {activeTab === 'goals' && (
-        <div className="space-y-6">
-          <div className="rounded-xl bg-slate-900/85 border border-slate-800/80 p-5 space-y-3">
+        <div className="space-y-4 sm:space-y-6">
+          <div className="rounded-xl bg-slate-900/85 border border-slate-800/80 p-4 sm:p-5 space-y-3">
             <h2 className="text-sm font-semibold text-slate-100">
               1. Metas Mensuales por Canal
             </h2>
-            <div className="overflow-x-auto">
+
+            {/* Vista móvil de metas por canal (< md) */}
+            <div className="space-y-3 md:hidden">
+              {goals.map((g) => (
+                <div
+                  key={g.id}
+                  className="rounded-lg bg-slate-950/75 border border-slate-800 p-3.5 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-slate-100">
+                      {formatChannelLabel(g.channel)}
+                    </span>
+                    <span className="text-[11px] font-mono text-slate-400">
+                      {g.period_label}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5 text-xs">
+                    <label className="space-y-1">
+                      <span className="text-[10px] text-slate-400 block">Meta Ventas ($)</span>
+                      <input
+                        type="number"
+                        step="1000"
+                        value={g.revenue_target}
+                        onChange={(e) =>
+                          onUpdateGoal(g.id, {
+                            revenue_target: parseFloat(e.target.value) || 0,
+                          })
+                        }
+                        className="w-full text-right bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-100"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-[10px] text-slate-400 block">Meta Ganancia ($)</span>
+                      <input
+                        type="number"
+                        step="500"
+                        value={g.net_profit_target}
+                        onChange={(e) =>
+                          onUpdateGoal(g.id, {
+                            net_profit_target: parseFloat(e.target.value) || 0,
+                          })
+                        }
+                        className="w-full text-right bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-100"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-[10px] text-slate-400 block">Retorno Obj. (x)</span>
+                      <input
+                        type="number"
+                        step="0.1"
+                        value={g.roas_target}
+                        onChange={(e) =>
+                          onUpdateGoal(g.id, {
+                            roas_target: parseFloat(e.target.value) || 0,
+                          })
+                        }
+                        className="w-full text-right bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-100"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-[10px] text-slate-400 block">Costo Máx. / Venta ($)</span>
+                      <input
+                        type="number"
+                        step="0.5"
+                        value={g.max_cpa_target}
+                        onChange={(e) =>
+                          onUpdateGoal(g.id, {
+                            max_cpa_target: parseFloat(e.target.value) || 0,
+                          })
+                        }
+                        className="w-full text-right bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-100"
+                      />
+                    </label>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-slate-800 text-slate-400">
                   <tr>
@@ -715,17 +911,17 @@ export const SettingsRulesModule: React.FC<SettingsRulesModuleProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl bg-slate-900/85 border border-slate-800/80 p-5 space-y-4">
-            <div className="flex items-center justify-between">
+          <div className="rounded-xl bg-slate-900/85 border border-slate-800/80 p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Shield className="h-4 w-4 text-indigo-400" />
+                <Shield className="h-4 w-4 text-indigo-400 shrink-0" />
                 <h2 className="text-sm font-semibold text-slate-100">
                   2. Límites para Alertas Automáticas
                 </h2>
               </div>
               <button
                 onClick={() => onUpdateThresholds(draftThresholds)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium"
+                className="inline-flex items-center gap-1 px-3 py-2 sm:py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium"
               >
                 <Save className="h-3.5 w-3.5" /> Guardar cambios
               </button>

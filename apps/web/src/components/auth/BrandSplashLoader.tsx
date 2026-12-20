@@ -51,9 +51,9 @@ export const BrandSplashLoader: React.FC<BrandSplashLoaderProps> = ({
     >
       <DynamicBrandBackdrop brand={brand} />
 
-      <div className="animate-eg-splash-pop relative z-10 flex flex-col items-center text-center px-6 max-w-md">
+      <div className="animate-eg-splash-pop relative z-10 flex flex-col items-center text-center px-4 sm:px-6 max-w-md w-full">
         {/* Escenario cinético centrado alrededor del logo */}
-        <div className="relative h-52 w-52 flex items-center justify-center">
+        <div className="relative h-44 w-44 sm:h-52 sm:w-52 flex items-center justify-center">
           {/* Anillo orbital exterior con cometa luminoso (siempre en movimiento) */}
           <div className="animate-eg-spin-slow absolute inset-2 rounded-full border border-dashed opacity-55"
             style={{ borderColor: `${p}75` }}
@@ -173,7 +173,7 @@ export const BrandSplashLoader: React.FC<BrandSplashLoaderProps> = ({
         </div>
 
         {/* Nombre de empresa + paso animado */}
-        <h2 className="mt-1 text-xl font-semibold tracking-tight text-slate-100">
+        <h2 className="mt-1 text-lg sm:text-xl font-semibold tracking-tight text-slate-100">
           {brand.name}
         </h2>
         <p className="mt-1 text-xs text-slate-400 min-h-[18px] transition-opacity duration-300">
@@ -181,7 +181,7 @@ export const BrandSplashLoader: React.FC<BrandSplashLoaderProps> = ({
         </p>
 
         {/* Barra de progreso luminosa */}
-        <div className="mt-5 h-1.5 w-60 rounded-full bg-slate-800/90 overflow-hidden p-[1px]">
+        <div className="mt-5 h-1.5 w-52 sm:w-60 rounded-full bg-slate-800/90 overflow-hidden p-[1px]">
           <div
             className="animate-eg-splash-bar h-full rounded-full relative"
             style={{

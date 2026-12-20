@@ -227,20 +227,22 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       <DynamicBrandBackdrop brand={activeBrand} />
 
       {/* Barra superior minimalista */}
-      <div className="relative z-10 h-16 px-6 flex items-center justify-between border-b border-slate-800/70 bg-slate-950/60 backdrop-blur-md">
-        <EntonLogo subtitle="Plataforma Multi-Empresa" />
+      <div className="relative z-10 h-14 sm:h-16 px-3.5 sm:px-6 flex items-center justify-between gap-2 border-b border-slate-800/70 bg-slate-950/60 backdrop-blur-md">
+        <EntonLogo subtitle="Plataforma Multi-Empresa" size="sm" />
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 shrink-0">
           {!activeBrand.isDefaultEnton && (
             <span
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border bg-slate-900/80"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border bg-slate-900/80 max-w-[240px] truncate"
               style={{
                 borderColor: `${activeBrand.brand_primary}55`,
                 color: activeBrand.brand_primary,
               }}
             >
-              <Sparkles className="h-3 w-3" />
-              {activeBrand.name} · {LOGIN_MOTION_LABELS[activeBrand.login_motion].name}
+              <Sparkles className="h-3 w-3 shrink-0" />
+              <span className="truncate">
+                {activeBrand.name} · {LOGIN_MOTION_LABELS[activeBrand.login_motion].name}
+              </span>
             </span>
           )}
 
@@ -250,7 +252,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             aria-label={
               theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
             }
-            className="h-9 w-9 inline-flex items-center justify-center rounded-lg bg-slate-900/90 border border-slate-800 hover:border-indigo-500/50 text-slate-300 transition-transform active:scale-90"
+            className="h-9 w-9 inline-flex items-center justify-center rounded-lg bg-slate-900/90 border border-slate-800 hover:border-indigo-500/50 text-slate-300 transition-transform active:scale-90 shrink-0"
           >
             {theme === 'dark' ? (
               <Sun className="h-4 w-4 text-amber-400" />
@@ -262,11 +264,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       </div>
 
       {/* Contenido centrado */}
-      <div className="relative z-10 flex-1 flex items-center justify-center p-6">
+      <div className="relative z-10 flex-1 flex items-center justify-center p-4 sm:p-6 pb-8">
         <div
           className={`w-full ${
             hasRemembered
-              ? 'max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch'
+              ? 'max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch'
               : 'max-w-md'
           }`}
         >
@@ -274,14 +276,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           <div
             className={`${
               hasRemembered ? 'lg:col-span-6' : ''
-            } rounded-2xl bg-slate-900/85 backdrop-blur-xl border p-7 flex flex-col justify-between gap-6 shadow-2xl transition-colors duration-500`}
+            } rounded-2xl bg-slate-900/85 backdrop-blur-xl border p-5 sm:p-7 flex flex-col justify-between gap-5 sm:gap-6 shadow-2xl transition-colors duration-500`}
             style={{ borderColor: `${activeBrand.brand_primary}35` }}
           >
             {/* Cabecera animada con el logo de la empresa */}
             <div className="flex flex-col items-center text-center gap-3 pt-1">
               <CompanyBrandEmblem brand={activeBrand} size="lg" />
               <div className="space-y-1">
-                <h1 className="text-xl font-semibold text-slate-100 tracking-tight">
+                <h1 className="text-lg sm:text-xl font-semibold text-slate-100 tracking-tight">
                   {activeBrand.isDefaultEnton
                     ? 'Iniciar Sesión'
                     : `Bienvenido a ${activeBrand.name}`}
@@ -300,7 +302,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 >
                   Correo electrónico
                 </label>
-                <div className="flex items-center gap-2 bg-slate-950/90 border border-slate-800 focus-within:border-indigo-500 rounded-lg px-3 py-2.5">
+                <div className="flex items-center gap-2.5 bg-slate-950/90 border border-slate-800 focus-within:border-indigo-500 rounded-lg px-3 py-3 sm:py-2.5">
                   <Mail className="h-4 w-4 text-slate-500 shrink-0" />
                   <input
                     id="login-email"
@@ -309,7 +311,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="tu@empresa.com"
                     autoComplete="email"
-                    className="bg-transparent text-xs text-slate-100 w-full focus:outline-none"
+                    className="bg-transparent text-sm sm:text-xs text-slate-100 w-full focus:outline-none"
                     required
                   />
                 </div>
@@ -322,7 +324,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 >
                   Contraseña
                 </label>
-                <div className="flex items-center gap-2 bg-slate-950/90 border border-slate-800 focus-within:border-indigo-500 rounded-lg px-3 py-2.5">
+                <div className="flex items-center gap-2.5 bg-slate-950/90 border border-slate-800 focus-within:border-indigo-500 rounded-lg px-3 py-3 sm:py-2.5">
                   <Lock className="h-4 w-4 text-slate-500 shrink-0" />
                   <input
                     ref={passwordInputRef}
@@ -332,18 +334,18 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Ingresa tu contraseña"
                     autoComplete="current-password"
-                    className="bg-transparent text-xs text-slate-100 w-full focus:outline-none"
+                    className="bg-transparent text-sm sm:text-xs text-slate-100 w-full focus:outline-none"
                     required
                   />
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 text-xs text-slate-400 cursor-pointer select-none">
+              <label className="flex items-center gap-2.5 py-0.5 text-xs text-slate-400 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={rememberAccount}
                   onChange={(e) => setRememberAccount(e.target.checked)}
-                  className="rounded border-slate-700 bg-slate-950 text-indigo-600 focus:ring-indigo-500"
+                  className="h-4 w-4 rounded border-slate-700 bg-slate-950 text-indigo-600 focus:ring-indigo-500"
                 />
                 Recordar esta cuenta en este navegador
               </label>
@@ -357,13 +359,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-2 disabled:opacity-60 text-white rounded-lg py-2.5 text-xs font-semibold transition-all shadow-md hover:brightness-110 active:scale-[0.99]"
+                className="w-full inline-flex items-center justify-center gap-2 disabled:opacity-60 text-white rounded-lg py-3 sm:py-2.5 text-sm sm:text-xs font-semibold transition-all shadow-md hover:brightness-110 active:scale-[0.99]"
                 style={{
                   background: `linear-gradient(135deg, ${activeBrand.brand_primary}, ${activeBrand.brand_secondary})`,
                 }}
               >
                 {submitting ? 'Verificando...' : 'Ingresar'}{' '}
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
               </button>
             </form>
 
@@ -376,13 +378,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
           {/* Solo se muestra si el propio usuario guardó cuentas en ESTE navegador */}
           {hasRemembered && (
-            <div className="lg:col-span-6 rounded-2xl bg-slate-900/85 backdrop-blur-xl border border-slate-800 p-7 space-y-4 shadow-2xl">
+            <div className="lg:col-span-6 rounded-2xl bg-slate-900/85 backdrop-blur-xl border border-slate-800 p-5 sm:p-7 space-y-4 shadow-2xl">
               <div>
                 <h2 className="text-sm font-semibold text-slate-100">
                   Cuentas guardadas en este navegador
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Haz clic en tu cuenta para activar su identidad visual y escribir tu contraseña.
+                  Toca tu cuenta para activar su identidad visual y escribir tu contraseña.
                 </p>
               </div>
 
@@ -407,7 +409,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                         )}
                       </div>
                       <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                           <span className="text-xs font-semibold text-slate-100 truncate">
                             {acc.name}
                           </span>
@@ -428,9 +430,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                       type="button"
                       onClick={() => handleRemoveRemembered(acc.email)}
                       title="Quitar de este navegador"
-                      className="p-1.5 rounded-md text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 shrink-0"
+                      aria-label={`Quitar ${acc.email}`}
+                      className="h-8 w-8 inline-flex items-center justify-center rounded-md text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 shrink-0"
                     >
-                      <X className="h-3.5 w-3.5" />
+                      <X className="h-4 w-4" />
                     </button>
                   </div>
                 ))}

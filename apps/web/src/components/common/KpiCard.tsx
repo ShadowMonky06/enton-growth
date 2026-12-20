@@ -30,34 +30,40 @@ export const KpiCard: React.FC<KpiCardProps> = ({
 }) => {
   return (
     <div
-      className={`rounded-xl bg-slate-900/85 border ${ACCENT_RING[accent]} p-4 flex flex-col justify-between gap-2`}
+      className={`rounded-xl bg-slate-900/85 border ${ACCENT_RING[accent]} p-3.5 sm:p-4 flex flex-col justify-between gap-2 min-w-0`}
     >
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-slate-400">{label}</span>
-        {icon && <span className="text-slate-500">{icon}</span>}
+      <div className="flex items-center justify-between gap-1.5 min-w-0">
+        <span className="text-[11px] sm:text-xs font-medium text-slate-400 truncate">
+          {label}
+        </span>
+        {icon && <span className="text-slate-500 shrink-0">{icon}</span>}
       </div>
-      <div className="flex items-baseline justify-between gap-2">
-        <p className="text-2xl font-semibold tracking-tight text-slate-100">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 min-w-0">
+        <p className="text-lg sm:text-2xl font-semibold tracking-tight text-slate-100 truncate">
           {value}
         </p>
         {deltaLabel && (
           <span
-            className={`inline-flex items-center gap-0.5 text-xs font-medium px-1.5 py-0.5 rounded ${
+            className={`inline-flex items-center gap-0.5 text-[11px] sm:text-xs font-medium px-1.5 py-0.5 rounded shrink-0 ${
               deltaPositive
                 ? 'bg-emerald-500/15 text-emerald-300'
                 : 'bg-rose-500/15 text-rose-300'
             }`}
           >
             {deltaPositive ? (
-              <ArrowUpRight className="h-3 w-3" />
+              <ArrowUpRight className="h-3 w-3 shrink-0" />
             ) : (
-              <ArrowDownRight className="h-3 w-3" />
+              <ArrowDownRight className="h-3 w-3 shrink-0" />
             )}
             {deltaLabel}
           </span>
         )}
       </div>
-      {sublabel && <p className="text-[11px] text-slate-500">{sublabel}</p>}
+      {sublabel && (
+        <p className="text-[11px] text-slate-500 leading-snug truncate" title={sublabel}>
+          {sublabel}
+        </p>
+      )}
     </div>
   );
 };

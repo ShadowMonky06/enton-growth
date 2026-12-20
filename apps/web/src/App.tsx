@@ -7,7 +7,7 @@ import {
   DEFAULT_ENTON_BRAND,
 } from './components/auth/DynamicBrandBackdrop';
 import { LoginScreen } from './components/auth/LoginScreen';
-import { Sidebar } from './components/layout/Sidebar';
+import { MobileBottomNav, Sidebar } from './components/layout/Sidebar';
 import { TopFilterBar } from './components/layout/TopFilterBar';
 import { apiClient, ApiError } from './lib/apiClient';
 import { appLogger, StructuredLogEntry } from './lib/logger';
@@ -209,8 +209,9 @@ export const App: React.FC = () => {
     INITIAL_RECOMMENDATIONS
   );
 
-  // Panel de logs estructurados
+  // Panel de logs estructurados y navegación móvil
   const [showLogDrawer, setShowLogDrawer] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [logs, setLogs] = useState<StructuredLogEntry[]>(() => {
     appLogger.info('UI', 'DASHBOARD_INITIALIZED', {
       mode: 'MOCKUP_PHASE_0',
@@ -360,6 +361,8 @@ export const App: React.FC = () => {
     appLogger.info('UI', 'USER_LOGGED_OUT', { user_id: currentUserId });
     setCurrentUserId(null);
     setViewMode('agency');
+    setMobileNavOpen(false);
+    setShowLogDrawer(false);
     setApiNotice(null);
     refreshLogs();
   };
@@ -1275,44 +1278,53 @@ export const App: React.FC = () => {
         )}
 
         {showLogDrawer && (
-          <div className="fixed inset-y-0 right-0 w-96 max-w-full bg-slate-950 border-l border-slate-800 shadow-2xl z-50 flex flex-col">
-            <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold text-slate-100">
-                  Registro de Actividad del Sistema
-                </p>
-                <p className="text-[11px] text-slate-500">
-                  Historial técnico de sesiones, permisos y cambios
-                </p>
-              </div>
-              <button
-                onClick={() => setShowLogDrawer(false)}
-                className="p-1 rounded hover:bg-slate-800 text-slate-400"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto p-3 space-y-2 font-mono text-[11px]">
-              {logs.map((entry, idx) => (
-                <div
-                  key={`${entry.timestamp}-${idx}`}
-                  className="rounded-lg bg-slate-900 border border-slate-800 p-2.5 space-y-1"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-indigo-400 font-semibold">
-                      [{entry.domain}] {entry.event}
-                    </span>
-                    <span className="text-[10px] text-slate-500">
-                      {entry.timestamp.slice(11, 19)}
-                    </span>
-                  </div>
-                  {entry.payload && (
-                    <pre className="text-[10px] text-slate-400 overflow-x-auto whitespace-pre-wrap">
-                      {JSON.stringify(entry.payload, null, 2)}
-                    </pre>
-                  )}
+          <div className="fixed inset-0 z-50 flex justify-end">
+            <div
+              aria-hidden="true"
+              onClick={() => setShowLogDrawer(false)}
+              className="fixed inset-0 bg-black/55 backdrop-blur-sm"
+            />
+            <div className="relative z-10 w-full sm:w-96 max-w-full h-full bg-slate-950 border-l border-slate-800 shadow-2xl flex flex-col">
+              <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-slate-100">
+                    Registro de Actividad del Sistema
+                  </p>
+                  <p className="text-[11px] text-slate-500 truncate">
+                    Historial técnico de sesiones, permisos y cambios
+                  </p>
                 </div>
-              ))}
+                <button
+                  type="button"
+                  onClick={() => setShowLogDrawer(false)}
+                  aria-label="Cerrar actividad"
+                  className="h-9 w-9 inline-flex items-center justify-center rounded-lg hover:bg-slate-800 text-slate-400 shrink-0"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto p-3 space-y-2 font-mono text-[11px] pb-safe">
+                {logs.map((entry, idx) => (
+                  <div
+                    key={`${entry.timestamp}-${idx}`}
+                    className="rounded-lg bg-slate-900 border border-slate-800 p-2.5 space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-indigo-400 font-semibold break-all">
+                        [{entry.domain}] {entry.event}
+                      </span>
+                      <span className="text-[10px] text-slate-500 shrink-0">
+                        {entry.timestamp.slice(11, 19)}
+                      </span>
+                    </div>
+                    {entry.payload && (
+                      <pre className="text-[10px] text-slate-400 overflow-x-auto whitespace-pre-wrap break-words">
+                        {JSON.stringify(entry.payload, null, 2)}
+                      </pre>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         )}
@@ -1347,6 +1359,8 @@ export const App: React.FC = () => {
             : undefined
         }
         onLogout={handleLogout}
+        mobileOpen={mobileNavOpen}
+        onCloseMobile={() => setMobileNavOpen(false)}
       />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -1361,22 +1375,24 @@ export const App: React.FC = () => {
           theme={theme}
           onToggleTheme={handleToggleTheme}
           apiMode={apiMode}
+          activeTenant={activeTenant}
+          onOpenMobileMenu={() => setMobileNavOpen(true)}
         />
 
         {apiNotice && (
-          <div className="mx-6 mt-4 rounded-lg bg-amber-500/15 border border-amber-500/35 px-4 py-2.5 text-xs text-amber-300 flex items-center justify-between gap-2">
-            <span>{apiNotice}</span>
+          <div className="mx-3 sm:mx-5 lg:mx-6 mt-3 sm:mt-4 rounded-lg bg-amber-500/15 border border-amber-500/35 px-3.5 sm:px-4 py-2.5 text-xs text-amber-300 flex items-center justify-between gap-2">
+            <span className="leading-snug">{apiNotice}</span>
             <button
               type="button"
               onClick={() => setApiNotice(null)}
-              className="text-xs underline"
+              className="text-xs underline shrink-0"
             >
               Cerrar
             </button>
           </div>
         )}
 
-        <main className="flex-1 p-6 max-w-[1600px] w-full mx-auto">
+        <main className="flex-1 p-3.5 sm:p-5 lg:p-6 bottom-nav-spacer max-w-[1600px] w-full mx-auto min-w-0">
           {effectiveModule === 'control-center' && (
             <ControlCenterModule
               totalRevenue={totalRevenue}
@@ -1446,6 +1462,15 @@ export const App: React.FC = () => {
         </main>
       </div>
 
+      {/* Navegación inferior fija mobile-first (< lg) */}
+      <MobileBottomNav
+        activeModule={effectiveModule}
+        allowedModules={allowedModules}
+        pendingRecommendationsCount={pendingRecs.length}
+        onSelectModule={setActiveModule}
+        onOpenMenu={() => setMobileNavOpen(true)}
+      />
+
       {/* Splash Screen de carga personalizado al iniciar sesión */}
       {splashState && (
         <BrandSplashLoader
@@ -1457,44 +1482,53 @@ export const App: React.FC = () => {
 
       {/* Drawer lateral de logs estructurados */}
       {showLogDrawer && (
-        <div className="fixed inset-y-0 right-0 w-96 max-w-full bg-slate-950 border-l border-slate-800 shadow-2xl z-50 flex flex-col">
-          <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-semibold text-slate-100">
-                Registro de Actividad del Sistema
-              </p>
-              <p className="text-[11px] text-slate-500">
-                Historial técnico de filtros, acciones aplicadas y cambios en reglas
-              </p>
-            </div>
-            <button
-              onClick={() => setShowLogDrawer(false)}
-              className="p-1 rounded hover:bg-slate-800 text-slate-400"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-          <div className="flex-1 overflow-y-auto p-3 space-y-2 font-mono text-[11px]">
-            {logs.map((entry, idx) => (
-              <div
-                key={`${entry.timestamp}-${idx}`}
-                className="rounded-lg bg-slate-900 border border-slate-800 p-2.5 space-y-1"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-indigo-400 font-semibold">
-                    [{entry.domain}] {entry.event}
-                  </span>
-                  <span className="text-[10px] text-slate-500">
-                    {entry.timestamp.slice(11, 19)}
-                  </span>
-                </div>
-                {entry.payload && (
-                  <pre className="text-[10px] text-slate-400 overflow-x-auto whitespace-pre-wrap">
-                    {JSON.stringify(entry.payload, null, 2)}
-                  </pre>
-                )}
+        <div className="fixed inset-0 z-50 flex justify-end">
+          <div
+            aria-hidden="true"
+            onClick={() => setShowLogDrawer(false)}
+            className="fixed inset-0 bg-black/55 backdrop-blur-sm"
+          />
+          <div className="relative z-10 w-full sm:w-96 max-w-full h-full bg-slate-950 border-l border-slate-800 shadow-2xl flex flex-col">
+            <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-slate-100">
+                  Registro de Actividad del Sistema
+                </p>
+                <p className="text-[11px] text-slate-500 truncate">
+                  Historial técnico de filtros, acciones aplicadas y cambios en reglas
+                </p>
               </div>
-            ))}
+              <button
+                type="button"
+                onClick={() => setShowLogDrawer(false)}
+                aria-label="Cerrar actividad"
+                className="h-9 w-9 inline-flex items-center justify-center rounded-lg hover:bg-slate-800 text-slate-400 shrink-0"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-3 space-y-2 font-mono text-[11px] pb-safe">
+              {logs.map((entry, idx) => (
+                <div
+                  key={`${entry.timestamp}-${idx}`}
+                  className="rounded-lg bg-slate-900 border border-slate-800 p-2.5 space-y-1"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-indigo-400 font-semibold break-all">
+                      [{entry.domain}] {entry.event}
+                    </span>
+                    <span className="text-[10px] text-slate-500 shrink-0">
+                      {entry.timestamp.slice(11, 19)}
+                    </span>
+                  </div>
+                  {entry.payload && (
+                    <pre className="text-[10px] text-slate-400 overflow-x-auto whitespace-pre-wrap break-words">
+                      {JSON.stringify(entry.payload, null, 2)}
+                    </pre>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}

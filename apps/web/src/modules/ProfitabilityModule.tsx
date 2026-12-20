@@ -93,10 +93,10 @@ export const ProfitabilityModule: React.FC<ProfitabilityModuleProps> = ({
   }));
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-100">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-xl font-semibold text-slate-100">
             Ganancias por Producto y Recompra de Clientes
           </h1>
           <p className="text-xs text-slate-400 mt-1">
@@ -107,18 +107,190 @@ export const ProfitabilityModule: React.FC<ProfitabilityModuleProps> = ({
             .
           </p>
         </div>
-        <div className="inline-flex items-center gap-1.5 text-[11px] text-slate-400 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg">
-          <Lock className="h-3.5 w-3.5 text-emerald-400" />
-          Histórico protegido (los cambios nuevos no alteran ventas pasadas)
+        <div className="inline-flex items-center gap-1.5 text-[11px] text-slate-400 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg self-start lg:self-auto">
+          <Lock className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+          <span>Histórico protegido (los cambios nuevos no alteran ventas pasadas)</span>
         </div>
       </div>
 
-      {/* Tabla expandible por producto */}
-      <div className="rounded-xl bg-slate-900/85 border border-slate-800/80 p-5">
-        <h2 className="text-sm font-semibold text-slate-100 mb-4">
-          Rentabilidad por Producto (haz clic en una fila para ver el detalle por canal)
+      {/* Rentabilidad por producto: Tarjetas expandibles en móvil/tablet (< lg) + Tabla completa en escritorio (lg+) */}
+      <div className="rounded-xl bg-slate-900/85 border border-slate-800/80 p-4 sm:p-5">
+        <h2 className="text-sm font-semibold text-slate-100 mb-3 sm:mb-4">
+          Rentabilidad por Producto (toca una tarjeta o fila para ver el detalle por canal)
         </h2>
-        <div className="overflow-x-auto">
+
+        {/* Vista móvil y tablet (< lg) */}
+        <div className="space-y-3 lg:hidden">
+          {skuList.map((sku) => {
+            const avgPrice = sku.units > 0 ? sku.weightedSalePrice / sku.units : 0;
+            const avgUnit = sku.units > 0 ? sku.weightedUnitCost / sku.units : 0;
+            const avgShip = sku.units > 0 ? sku.weightedShipping / sku.units : 0;
+            const avgComm = sku.units > 0 ? sku.weightedCommission / sku.units : 0;
+            const avgCpa = sku.units > 0 ? sku.weightedCpa / sku.units : 0;
+
+            const synthMetrics = computeUnitEconomics({
+              product_id: sku.product_id,
+              sku: sku.sku,
+              product_name: sku.product_name,
+              channel: 'META',
+              units_sold: sku.units,
+              gross_revenue: sku.revenue,
+              sale_price_avg: avgPrice,
+              unit_cost_snapshot: avgUnit,
+              shipping_cost_snapshot: avgShip,
+              commission_snapshot: avgComm,
+              allocated_cpa: avgCpa,
+              net_profit: sku.netProfit,
+              refund_rate_pct: 0,
+            });
+
+            const isOpen = expandedSku === sku.product_id;
+
+            return (
+              <div
+                key={sku.product_id}
+                className="rounded-xl bg-slate-950/75 border border-slate-800 overflow-hidden"
+              >
+                <button
+                  type="button"
+                  onClick={() => setExpandedSku(isOpen ? null : sku.product_id)}
+                  className="w-full p-3.5 text-left space-y-3 hover:bg-slate-900/50 transition-colors"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start gap-2 min-w-0">
+                      {isOpen ? (
+                        <ChevronDown className="h-4 w-4 text-indigo-400 shrink-0 mt-0.5" />
+                      ) : (
+                        <ChevronRight className="h-4 w-4 text-slate-500 shrink-0 mt-0.5" />
+                      )}
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-slate-100 truncate">
+                          {sku.product_name}
+                        </p>
+                        <p className="text-[10px] font-mono text-slate-500">
+                          {sku.sku} · {formatNumber(sku.units)} uds
+                        </p>
+                      </div>
+                    </div>
+                    <StatusBadge
+                      label={
+                        sku.netProfit < 0
+                          ? 'En pérdida'
+                          : synthMetrics.netMarginPct >= 25
+                            ? 'Muy rentable'
+                            : 'Margen justo'
+                      }
+                      variant={
+                        sku.netProfit < 0
+                          ? 'rose'
+                          : synthMetrics.netMarginPct >= 25
+                            ? 'emerald'
+                            : 'amber'
+                      }
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                    <div className="rounded-lg bg-slate-900/90 border border-slate-800/80 px-2.5 py-1.5">
+                      <p className="text-[10px] text-slate-400">Ganancia Neta</p>
+                      <p
+                        className={`font-semibold ${
+                          sku.netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                        }`}
+                      >
+                        {formatCurrency(sku.netProfit)}
+                      </p>
+                    </div>
+                    <div className="rounded-lg bg-slate-900/90 border border-slate-800/80 px-2.5 py-1.5">
+                      <p className="text-[10px] text-slate-400">Costo / Venta</p>
+                      <p
+                        className={`font-semibold ${
+                          avgCpa > synthMetrics.maxCpaBreakeven
+                            ? 'text-rose-400'
+                            : 'text-slate-100'
+                        }`}
+                      >
+                        {formatCurrency(avgCpa, 2)}
+                      </p>
+                    </div>
+                    <div className="rounded-lg bg-slate-900/90 border border-slate-800/80 px-2.5 py-1.5">
+                      <p className="text-[10px] text-slate-400">Costo Máx.</p>
+                      <p className="font-semibold text-indigo-300">
+                        {formatCurrency(synthMetrics.maxCpaBreakeven, 2)}
+                      </p>
+                    </div>
+                    <div className="rounded-lg bg-slate-900/90 border border-slate-800/80 px-2.5 py-1.5">
+                      <p className="text-[10px] text-slate-400">Precio Prom.</p>
+                      <p className="font-medium text-slate-200">{formatCurrency(avgPrice, 2)}</p>
+                    </div>
+                    <div className="rounded-lg bg-slate-900/90 border border-slate-800/80 px-2.5 py-1.5">
+                      <p className="text-[10px] text-slate-400">Costo + Envío + Com.</p>
+                      <p className="font-medium text-slate-300">
+                        {formatCurrency(avgUnit + avgShip + avgComm, 2)}
+                      </p>
+                    </div>
+                    <div className="rounded-lg bg-slate-900/90 border border-slate-800/80 px-2.5 py-1.5">
+                      <p className="text-[10px] text-slate-400">Retorno Mín.</p>
+                      <p className="font-medium text-slate-200">
+                        {formatRoas(synthMetrics.breakevenRoas)}
+                      </p>
+                    </div>
+                  </div>
+                </button>
+
+                {isOpen && (
+                  <div className="border-t border-slate-800 bg-slate-900/50 p-3 space-y-2">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                      Desglose por canal ({sku.rows.length})
+                    </p>
+                    {sku.rows.map((chRow) => {
+                      const m = computeUnitEconomics(chRow);
+                      return (
+                        <div
+                          key={`${chRow.product_id}-${chRow.channel}`}
+                          className="rounded-lg bg-slate-950/90 border border-slate-800/90 p-2.5 space-y-1.5 text-[11px]"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-semibold text-slate-200">
+                              {formatChannelLabel(chRow.channel)} · {formatNumber(chRow.units_sold)} uds
+                            </span>
+                            <span
+                              className={`font-semibold ${
+                                chRow.net_profit >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                              }`}
+                            >
+                              {formatCurrency(chRow.net_profit)} ({formatPercent(m.netMarginPct)})
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-slate-400">
+                            <span>
+                              CPA:{' '}
+                              <strong
+                                className={
+                                  chRow.allocated_cpa > m.maxCpaBreakeven
+                                    ? 'text-rose-400'
+                                    : 'text-slate-200'
+                                }
+                              >
+                                {formatCurrency(chRow.allocated_cpa, 2)}
+                              </strong>{' '}
+                              / máx {formatCurrency(m.maxCpaBreakeven, 2)}
+                            </span>
+                            <span>Retorno {formatRoas(m.actualRoas)}</span>
+                            <span>Devol. {formatPercent(chRow.refund_rate_pct)}</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Vista escritorio de tabla (lg+) */}
+        <div className="hidden lg:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-slate-800 text-slate-400">
               <tr>
@@ -299,15 +471,65 @@ export const ProfitabilityModule: React.FC<ProfitabilityModuleProps> = ({
       </div>
 
       {/* Cohortes LTA (30, 60, 90, 180 días) + ratio LTA:CPA */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 rounded-xl bg-slate-900/85 border border-slate-800/80 p-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+        <div className="lg:col-span-7 rounded-xl bg-slate-900/85 border border-slate-800/80 p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-3">
-            <TrendingUp className="h-4 w-4 text-emerald-400" />
+            <TrendingUp className="h-4 w-4 text-emerald-400 shrink-0" />
             <h2 className="text-sm font-semibold text-slate-100">
               Valor Acumulado por Cliente (30, 60, 90 y 180 días)
             </h2>
           </div>
-          <div className="overflow-x-auto">
+
+          {/* Vista móvil de cohortes (< md) */}
+          <div className="space-y-2.5 md:hidden">
+            {ltaCohorts.map((c) => {
+              const ratio90 = c.avg_cpa > 0 ? c.lta_90d / c.avg_cpa : 0;
+              return (
+                <div
+                  key={`${c.cohort_month}-${c.channel}-${c.product_id}`}
+                  className="rounded-lg bg-slate-950/75 border border-slate-800 p-3 space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-xs font-mono font-semibold text-slate-100">
+                        {c.cohort_month}
+                      </span>
+                      <StatusBadge label={formatChannelLabel(c.channel)} variant="slate" />
+                    </div>
+                    <StatusBadge
+                      label={`90d: ${ratio90.toFixed(1)}x`}
+                      variant={
+                        ratio90 >= 5 ? 'emerald' : ratio90 >= 3.2 ? 'indigo' : 'amber'
+                      }
+                    />
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5 text-[11px]">
+                    <div className="rounded bg-slate-900 px-2 py-1">
+                      <span className="text-[10px] text-slate-500 block">Clientes / CPA</span>
+                      <span className="text-slate-200 font-medium">
+                        {formatNumber(c.customers_acquired)} · {formatCurrency(c.avg_cpa, 0)}
+                      </span>
+                    </div>
+                    <div className="rounded bg-slate-900 px-2 py-1">
+                      <span className="text-[10px] text-slate-500 block">30d / 60d</span>
+                      <span className="text-slate-200 font-medium">
+                        {formatCurrency(c.lta_30d, 0)} / {formatCurrency(c.lta_60d, 0)}
+                      </span>
+                    </div>
+                    <div className="rounded bg-slate-900 px-2 py-1">
+                      <span className="text-[10px] text-slate-500 block">90d / 180d</span>
+                      <span className="text-indigo-300 font-semibold">
+                        {formatCurrency(c.lta_90d, 0)} / {c.lta_180d !== null ? formatCurrency(c.lta_180d, 0) : '—'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Vista tablet / escritorio de tabla */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-slate-800 text-slate-400">
                 <tr>
@@ -370,19 +592,19 @@ export const ProfitabilityModule: React.FC<ProfitabilityModuleProps> = ({
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-xl bg-slate-900/85 border border-slate-800/80 p-5">
+        <div className="lg:col-span-5 rounded-xl bg-slate-900/85 border border-slate-800/80 p-4 sm:p-5">
           <h2 className="text-sm font-semibold text-slate-100 mb-1">
             Lo que Compra un Cliente vs. Costo de Conseguirlo
           </h2>
           <p className="text-[11px] text-slate-500 mb-4">
             Te muestra qué canales traen clientes que vuelven a comprar con el paso de los meses.
           </p>
-          <div className="h-60">
+          <div className="h-52 sm:h-60">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={cohortChartData} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
+              <BarChart data={cohortChartData} margin={{ top: 5, right: 6, left: -12, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
-                <XAxis dataKey="label" stroke="#64748b" fontSize={10} />
-                <YAxis stroke="#64748b" fontSize={11} tickFormatter={(v) => `$${v}`} />
+                <XAxis dataKey="label" stroke="#64748b" fontSize={9} />
+                <YAxis stroke="#64748b" fontSize={10} width={44} tickFormatter={(v) => `$${v}`} />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: 'var(--chart-tooltip-bg)',
