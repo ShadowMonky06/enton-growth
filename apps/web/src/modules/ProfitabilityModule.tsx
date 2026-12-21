@@ -471,8 +471,8 @@ export const ProfitabilityModule: React.FC<ProfitabilityModuleProps> = ({
       </div>
 
       {/* Cohortes LTA (30, 60, 90, 180 días) + ratio LTA:CPA */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
-        <div className="lg:col-span-7 rounded-xl bg-slate-900/85 border border-slate-800/80 p-4 sm:p-5">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5">
+        <div className="xl:col-span-8 rounded-xl bg-slate-900/85 border border-slate-800/80 p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-3">
             <TrendingUp className="h-4 w-4 text-emerald-400 shrink-0" />
             <h2 className="text-sm font-semibold text-slate-100">
@@ -533,15 +533,15 @@ export const ProfitabilityModule: React.FC<ProfitabilityModuleProps> = ({
             <table className="w-full text-left text-xs">
               <thead className="border-b border-slate-800 text-slate-400">
                 <tr>
-                  <th className="py-2 pr-3">Mes 1ª Compra</th>
-                  <th className="py-2 px-2">Canal</th>
-                  <th className="py-2 px-2 text-right">Clientes</th>
-                  <th className="py-2 px-2 text-right">Costo Adq.</th>
-                  <th className="py-2 px-2 text-right">30 días</th>
-                  <th className="py-2 px-2 text-right">60 días</th>
-                  <th className="py-2 px-2 text-right">90 días</th>
-                  <th className="py-2 px-2 text-right">180 días</th>
-                  <th className="py-2 pl-2 text-right">Retorno 90d</th>
+                  <th className="py-2 pr-2 whitespace-nowrap">Mes</th>
+                  <th className="py-2 px-1.5 whitespace-nowrap">Canal</th>
+                  <th className="py-2 px-1.5 text-right whitespace-nowrap">Clientes</th>
+                  <th className="py-2 px-1.5 text-right whitespace-nowrap">CPA</th>
+                  <th className="py-2 px-1.5 text-right whitespace-nowrap">30d</th>
+                  <th className="py-2 px-1.5 text-right whitespace-nowrap">60d</th>
+                  <th className="py-2 px-1.5 text-right whitespace-nowrap">90d</th>
+                  <th className="py-2 px-1.5 text-right whitespace-nowrap">180d</th>
+                  <th className="py-2 pl-1.5 text-right whitespace-nowrap">Retorno 90d</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60">
@@ -552,31 +552,31 @@ export const ProfitabilityModule: React.FC<ProfitabilityModuleProps> = ({
                       key={`${c.cohort_month}-${c.channel}-${c.product_id}`}
                       className="hover:bg-slate-800/30"
                     >
-                      <td className="py-2.5 pr-3 font-mono text-slate-200">
+                      <td className="py-2.5 pr-2 font-mono text-slate-200 whitespace-nowrap">
                         {c.cohort_month}
                       </td>
-                      <td className="py-2.5 px-2">
+                      <td className="py-2.5 px-1.5">
                         <StatusBadge label={formatChannelLabel(c.channel)} variant="slate" />
                       </td>
-                      <td className="py-2.5 px-2 text-right text-slate-300">
+                      <td className="py-2.5 px-1.5 text-right text-slate-300 whitespace-nowrap">
                         {formatNumber(c.customers_acquired)}
                       </td>
-                      <td className="py-2.5 px-2 text-right text-slate-300">
+                      <td className="py-2.5 px-1.5 text-right text-slate-300 whitespace-nowrap">
                         {formatCurrency(c.avg_cpa, 2)}
                       </td>
-                      <td className="py-2.5 px-2 text-right text-slate-200">
+                      <td className="py-2.5 px-1.5 text-right text-slate-200 whitespace-nowrap">
                         {formatCurrency(c.lta_30d)}
                       </td>
-                      <td className="py-2.5 px-2 text-right text-slate-200">
+                      <td className="py-2.5 px-1.5 text-right text-slate-200 whitespace-nowrap">
                         {formatCurrency(c.lta_60d)}
                       </td>
-                      <td className="py-2.5 px-2 text-right font-semibold text-indigo-300">
+                      <td className="py-2.5 px-1.5 text-right font-semibold text-indigo-300 whitespace-nowrap">
                         {formatCurrency(c.lta_90d)}
                       </td>
-                      <td className="py-2.5 px-2 text-right text-emerald-300">
+                      <td className="py-2.5 px-1.5 text-right text-emerald-300 whitespace-nowrap">
                         {c.lta_180d !== null ? formatCurrency(c.lta_180d) : '—'}
                       </td>
-                      <td className="py-2.5 pl-2 text-right">
+                      <td className="py-2.5 pl-1.5 text-right whitespace-nowrap">
                         <StatusBadge
                           label={`${ratio90.toFixed(1)}x`}
                           variant={
@@ -592,7 +592,7 @@ export const ProfitabilityModule: React.FC<ProfitabilityModuleProps> = ({
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-xl bg-slate-900/85 border border-slate-800/80 p-4 sm:p-5">
+        <div className="xl:col-span-4 rounded-xl bg-slate-900/85 border border-slate-800/80 p-4 sm:p-5">
           <h2 className="text-sm font-semibold text-slate-100 mb-1">
             Lo que Compra un Cliente vs. Costo de Conseguirlo
           </h2>

@@ -160,10 +160,17 @@ export const AcquisitionCapiModule: React.FC<AcquisitionCapiModuleProps> = ({
           </p>
           <div className="h-56 sm:h-64">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={funnelByEvent} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+              <BarChart data={funnelByEvent} margin={{ top: 8, right: 8, left: -4, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
                 <XAxis dataKey="event_name" stroke="#64748b" fontSize={10} interval={0} />
-                <YAxis stroke="#64748b" fontSize={10} width={44} />
+                <YAxis
+                  stroke="#64748b"
+                  fontSize={10}
+                  width={44}
+                  tickFormatter={(v: number) =>
+                    v >= 1000 ? `${Math.round(v / 1000)}k` : `${v}`
+                  }
+                />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: 'var(--chart-tooltip-bg)',

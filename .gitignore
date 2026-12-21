@@ -20,3 +20,6 @@ build/
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Activos locales de marketing / campañas (no forman parte del sistema)
+campaign-assets/

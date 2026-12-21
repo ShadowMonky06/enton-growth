@@ -70,7 +70,7 @@ export const RecommendationsModule: React.FC<RecommendationsModuleProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 lg:pb-0 max-w-full">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 lg:pb-0 max-w-full shrink-0">
           {(['ALL', 'pending', 'applied', 'dismissed'] as const).map((st) => (
             <button
               key={st}
